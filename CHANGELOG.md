@@ -28,3 +28,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Side panel activity no longer drops quick intermediate transitions (e.g. "Session starting") when React batches updates.
 - Documentation: README, `docs/ARCHITECTURE.md`, `DEVELOPMENT.md`, `TESTING.md` (with recorded Phase 1 results and a manual Chrome checklist), `SECURITY.md`, `PRIVACY.md`, and a full acceptance-criteria tracker in `PHASE_STATUS.md`.
 - `package.json` `engines`: Node `^22.13.0 || >=24.0.0` (the minimum required by Vitest 5 and ESLint 10).
+- GitHub remote `origin` (https://github.com/Karthi3227/quizpilot); `main` and `develop` pushed.

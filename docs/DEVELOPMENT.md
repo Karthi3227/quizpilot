@@ -12,8 +12,8 @@
 ## Installation
 
 ```bash
-git clone <repository-url>
-cd QuizPilot-AI
+git clone https://github.com/Karthi3227/quizpilot.git
+cd quizpilot
 npm install
 ```
 

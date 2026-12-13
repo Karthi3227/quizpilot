@@ -58,8 +58,8 @@ docs/                  Architecture, development, testing, security, privacy
 Requirements: Node.js 22.13+ or 24+ (developed on 22.22), npm 10+, and Chrome 116+.
 
 ```bash
-git clone <repository-url>
-cd QuizPilot-AI
+git clone https://github.com/Karthi3227/quizpilot.git
+cd quizpilot
 npm install
 npm run build
 ```
