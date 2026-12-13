@@ -21,3 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Popup: brand header, session status badge, live duration, website status, Start / Pause-Resume / Stop controls wired to the service worker, Open Side Panel (called within the user gesture), and a clear Phase 1 notice.
 - Shared UI components (`StatusBadge`, `Button` with variants, `SessionCard`, `SessionControls`, `EmptyState`, `SectionHeader`, `ActivityIndicator`, `AppHeader`, `ErrorBanner`) and hooks (`useSession`, `useDuration`, `useOpenSidePanel`).
 - Side panel: session card and controls, "Current question" placeholder with honest empty states, activity list of state changes observed while open, and a settings view listing permissions and their purpose.
+- UI tests for the popup and side panel, run against the real controller and router through a mocked Chrome API: rendering, Start, Stop, Pause/Resume, error display, broadcasts, Open Side Panel, keyboard operation, empty states, activity and settings. Plus manifest and UI helper tests (126 tests in total).
+
+### Fixed
+
+- Side panel activity no longer drops quick intermediate transitions (e.g. "Session starting") when React batches updates.

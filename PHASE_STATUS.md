@@ -10,7 +10,7 @@
 | M3 Session controller + messaging            | ✅ Done                              |
 | M4 Popup UI                                  | ✅ Done                              |
 | M5 Side panel UI                             | ✅ Done                              |
-| M6 Tests                                     | ⏳ Pending                           |
+| M6 Tests                                     | ✅ Done                              |
 | M7 Documentation + full validation           | ⏳ Pending                           |
 | M8 Manual Chrome verification (by developer) | ⏳ Pending                           |
 | M9 GitHub push                               | ⏳ Pending (awaiting repository URL) |

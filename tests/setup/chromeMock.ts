@@ -45,6 +45,7 @@ export function installChromeMock() {
     runtime: {
       id: EXTENSION_ID,
       getURL: (path = '') => `${EXTENSION_ORIGIN}${path}`,
+      getManifest: () => ({ version: '0.1.0' }),
       sendMessage: vi.fn<(message: unknown) => Promise<unknown>>(async () => undefined),
       onMessage: createEvent(),
       onInstalled: createEvent(),
