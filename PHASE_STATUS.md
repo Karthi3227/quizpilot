@@ -5,8 +5,8 @@
 | Milestone                                    | Status                               |
 | -------------------------------------------- | ------------------------------------ |
 | M0 Repository initialization                 | ✅ Done                              |
-| M1 Vite / TypeScript / tooling               | ⏳ Pending                           |
-| M2 Manifest V3 foundation                    | ⏳ Pending                           |
+| M1 Vite / TypeScript / tooling               | ✅ Done                              |
+| M2 Manifest V3 foundation                    | ✅ Done                              |
 | M3 Session controller + messaging            | ⏳ Pending                           |
 | M4 Popup UI                                  | ⏳ Pending                           |
 | M5 Side panel UI                             | ⏳ Pending                           |
