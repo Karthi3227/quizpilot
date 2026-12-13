@@ -18,3 +18,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Typed messaging (`src/shared/messages.ts`, `messaging.ts`): strict runtime validation, sender checks, timeouts, single retry, and typed error codes for missing, malformed or unreachable replies.
 - Service worker router, on-demand page connector (activeTab + scripting) and a handshake-only content script that reads no page content.
 - 99 unit and integration tests for the controller, messaging, router, service worker and content script.
+- Popup: brand header, session status badge, live duration, website status, Start / Pause-Resume / Stop controls wired to the service worker, Open Side Panel (called within the user gesture), and a clear Phase 1 notice.
+- Shared UI components (`StatusBadge`, `Button` with variants, `SessionCard`, `SessionControls`, `EmptyState`, `SectionHeader`, `ActivityIndicator`, `AppHeader`, `ErrorBanner`) and hooks (`useSession`, `useDuration`, `useOpenSidePanel`).

@@ -8,7 +8,7 @@
 | M1 Vite / TypeScript / tooling               | ✅ Done                              |
 | M2 Manifest V3 foundation                    | ✅ Done                              |
 | M3 Session controller + messaging            | ✅ Done                              |
-| M4 Popup UI                                  | ⏳ Pending                           |
+| M4 Popup UI                                  | ✅ Done                              |
 | M5 Side panel UI                             | ⏳ Pending                           |
 | M6 Tests                                     | ⏳ Pending                           |
 | M7 Documentation + full validation           | ⏳ Pending                           |
