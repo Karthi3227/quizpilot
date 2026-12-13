@@ -14,3 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Vite multi-entry build (popup, side panel, module service worker) plus a separate IIFE build for the on-demand content script.
 - Dependency-free icon generator (`scripts/generate-icons.mjs`) and generated icons.
 - Build validator (`scripts/validate-manifest.mjs`): MV3 shape, permission allow-list, CSP, referenced files, import-free content script.
+- Session controller (`src/session/`): UI-independent state machine (IDLE, STARTING, ACTIVE, PAUSED, STOPPED, ERROR), duplicate-start protection, timestamp-based duration, `chrome.storage.session` persistence and safe restoration after service-worker restarts.
+- Typed messaging (`src/shared/messages.ts`, `messaging.ts`): strict runtime validation, sender checks, timeouts, single retry, and typed error codes for missing, malformed or unreachable replies.
+- Service worker router, on-demand page connector (activeTab + scripting) and a handshake-only content script that reads no page content.
+- 99 unit and integration tests for the controller, messaging, router, service worker and content script.

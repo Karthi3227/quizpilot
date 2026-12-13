@@ -8,5 +8,6 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup/setup.ts'],
     restoreMocks: true,
+    unstubGlobals: true,
   },
 });
