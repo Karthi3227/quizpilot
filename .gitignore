@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# Secrets / local config
+.env
+.env.*
+*.pem
+*.key
+
+# Browser profiles / test artifacts
+.chrome-profile/
+playwright-report/
+test-results/
+
+# Logs and temp
+*.log
+npm-debug.log*
+tmp/
+*.tmp
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
