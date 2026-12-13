@@ -3,7 +3,6 @@ import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { SessionCard } from '../components/SessionCard';
 import { SessionControls } from '../components/SessionControls';
-import { StatusBadge } from '../components/StatusBadge';
 import { useDuration } from '../hooks/useDuration';
 import { useOpenSidePanel } from '../hooks/useOpenSidePanel';
 import { useSession } from '../hooks/useSession';
@@ -24,9 +23,7 @@ export function Popup() {
 
   return (
     <main className="flex flex-col gap-3 p-4">
-      <AppHeader>
-        <StatusBadge state={snapshot.state} />
-      </AppHeader>
+      <AppHeader />
 
       <SessionCard snapshot={snapshot} durationMs={durationMs} />
 

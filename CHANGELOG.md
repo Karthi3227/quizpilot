@@ -20,3 +20,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 99 unit and integration tests for the controller, messaging, router, service worker and content script.
 - Popup: brand header, session status badge, live duration, website status, Start / Pause-Resume / Stop controls wired to the service worker, Open Side Panel (called within the user gesture), and a clear Phase 1 notice.
 - Shared UI components (`StatusBadge`, `Button` with variants, `SessionCard`, `SessionControls`, `EmptyState`, `SectionHeader`, `ActivityIndicator`, `AppHeader`, `ErrorBanner`) and hooks (`useSession`, `useDuration`, `useOpenSidePanel`).
+- Side panel: session card and controls, "Current question" placeholder with honest empty states, activity list of state changes observed while open, and a settings view listing permissions and their purpose.

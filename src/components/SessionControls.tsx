@@ -10,7 +10,7 @@ export function SessionControls({ session }: { session: SessionApi }) {
   const busy = pending !== null;
 
   return (
-    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Session controls">
+    <div className="grid grid-cols-[1fr_auto_1fr] gap-2" role="group" aria-label="Session controls">
       <Button
         variant="primary"
         onClick={() => void start()}

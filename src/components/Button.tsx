@@ -29,7 +29,7 @@ export function Button({
       type={type}
       disabled={disabled === true || busy}
       aria-busy={busy || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition duration-150 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 ${VARIANT[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 whitespace-nowrap py-2 text-sm font-medium transition duration-150 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100 ${VARIANT[variant]} ${className}`}
       {...rest}
     >
       {children}
