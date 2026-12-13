@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SessionSnapshot } from '../session/sessionTypes';
+import { onSessionStateChanged } from '../shared/messaging';
 
 export interface ActivityEntry {
   id: string;
@@ -35,20 +36,37 @@ export function describeChange(prev: SessionSnapshot | null, next: SessionSnapsh
 }
 
 /**
- * Activity seen while this view is open (not persisted). Uses React's
- * "adjust state while rendering" pattern instead of an effect.
+ * Activity seen while this view is open (not persisted). It listens to the
+ * broadcast stream itself rather than diffing renders, because React may
+ * batch several quick transitions into one render and drop the middle ones.
+ *
+ * @param current the view's latest known snapshot, used as the baseline for
+ *   the first broadcast received.
  */
-export function useActivityLog(snapshot: SessionSnapshot | null): ActivityEntry[] {
-  const [prev, setPrev] = useState<SessionSnapshot | null>(snapshot);
+export function useActivityLog(current: SessionSnapshot | null): ActivityEntry[] {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
+  const baseline = useRef<SessionSnapshot | null>(current);
 
-  if (snapshot !== prev) {
-    setPrev(snapshot);
-    const text = snapshot ? describeChange(prev, snapshot) : null;
-    if (snapshot && text) {
-      const entry = { id: `${snapshot.updatedAt}-${snapshot.state}`, at: snapshot.updatedAt, text };
+  useEffect(() => {
+    baseline.current ??= current;
+  }, [current]);
+
+  useEffect(() => {
+    let prev: SessionSnapshot | null = null;
+    return onSessionStateChanged((next) => {
+      const from = prev ?? baseline.current;
+      if (from && next.updatedAt < from.updatedAt) return; // stale, out-of-order
+      prev = next;
+      const text = describeChange(from, next);
+      if (!text) return;
+      const entry = {
+        id: `${next.updatedAt}-${next.state}-${next.pageStatus}`,
+        at: next.updatedAt,
+        text,
+      };
       setEntries((list) => [entry, ...list].slice(0, MAX_ENTRIES));
-    }
-  }
+    });
+  }, []);
+
   return entries;
 }
