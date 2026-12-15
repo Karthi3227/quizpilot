@@ -29,7 +29,7 @@ npm run validate            # typecheck + lint + tests + build + manifest valida
 | Message validation | `tests/unit/messages.test.ts`             | 26    | Every valid request; unknown types, prototype keys, missing, wrong or extra fields, non-plain objects; broadcast, content and response validators                                                                                                                                                                                               |
 | Messaging client   | `tests/unit/messaging.test.ts`            | 9     | Success and error replies; missing response; malformed response; retry on unreachable worker; `NO_RECEIVER`; other transport errors; timeout; broadcast filtering by sender and shape                                                                                                                                                           |
 | Message router     | `tests/integration/messageRouter.test.ts` | 17    | Sender checks (other extension, content script, web URL, no URL); malformed messages; start → ACTIVE; blocked page → ERROR; duplicate start; stop while connecting; pause, resume, stop, status; invalid transition; side panel open and failure; internal errors                                                                               |
-| Service worker     | `tests/integration/serviceWorker.test.ts` | 8     | Top-level listener registration; start with injection, handshake, persistence and broadcasts; **state restored after a simulated worker restart**; stop detaches the page; blocked page; tab closed → stopped; tab navigation → disconnected; content-script sender refused                                                                     |
+| Service worker     | `tests/integration/serviceWorker.test.ts` | 9     | Top-level listener registration; start with injection, handshake, persistence and broadcasts; **state restored after a simulated worker restart**; stop detaches the page; blocked page; tab closed → stopped; tab navigation → disconnected; content-script sender refused                                                                     |
 | Content script     | `tests/integration/contentScript.test.ts` | 4     | Handshake; no duplicate listeners on re-injection; ignores other senders and unknown messages; detach removes the listener                                                                                                                                                                                                                      |
 | Popup UI           | `tests/integration/popup.test.tsx`        | 9     | Inactive rendering with no fabricated data; Start sends `START_SESSION` with the active tab id; Stop; Pause/Resume; page-blocked error; unreachable background; broadcast updates; Open Side Panel; keyboard operation                                                                                                                          |
 | Side panel UI      | `tests/integration/sidepanel.test.tsx`    | 3     | "No active practice session" and future-phase empty states; session start/stop with real activity entries; accessible settings toggle listing permissions                                                                                                                                                                                       |
@@ -46,13 +46,13 @@ coverage map.
 
 ## Phase 1 test results
 
-Recorded on 2026-12-13 (Windows 11, Node 22.22.0, npm 10.9.4) with `npm run validate`, exit code 0:
+Recorded on 2026-12-15 (Windows 11, Node 22.22.0, npm 10.9.4) with `npm run validate`, exit code 0:
 
 | Check                       | Result                                                                                                                |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `npm run typecheck`         | ✅ passed, no errors                                                                                                  |
 | `npm run lint`              | ✅ passed, no errors or warnings                                                                                      |
-| `npm test`                  | ✅ 10 test files, **126 / 126 tests passed**                                                                          |
+| `npm test`                  | ✅ 10 test files, **127 / 127 tests passed**                                                                          |
 | `npm run build`             | ✅ succeeded (pages and worker, then content script)                                                                  |
 | `npm run validate:manifest` | ✅ `Manifest valid: MV3, v0.1.0, permissions [storage, sidePanel, activeTab, scripting], 10 referenced files present` |
 
@@ -65,7 +65,7 @@ layout only, not extension behaviour.
 
 ## Manual verification in Chrome (required)
 
-Automated tests use a mocked Chrome API. These checks must be done by hand in a real Chrome
+Automated tests use a mocked Chrome API. These checks must be done in a real Chrome
 profile after `npm run build`:
 
 | #   | Step                                                                                    | Expected                                                                                              |
@@ -83,7 +83,11 @@ profile after `npm run build`:
 | 11  | Open `chrome://extensions/` in a tab, click the icon, Start                             | _Error_ with an explanation that browser pages are blocked                                            |
 | 12  | Start on a page, then close that tab                                                    | Session becomes _Stopped_                                                                             |
 
-Phase 1 manual results are tracked in [PHASE_STATUS.md](../PHASE_STATUS.md).
+**Phase 1 result (2026-12-15, Chrome 159, Windows 11): all 12 steps passed.** They were run by a
+one-off Puppeteer script against the real `dist/` build in a temporary profile, using real toolbar
+activation, `https://example.com`, and a forced service-worker stop. It also confirmed that Start on
+a tab without an `activeTab` grant explains what to do, and works after clicking the toolbar icon
+there. The script is not part of this repository.
 
 ## Why there are no Playwright tests yet
 
