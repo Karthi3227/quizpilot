@@ -1,5 +1,21 @@
 # Phase Status
 
+## Phase 2 — Question Detection
+
+**Overall:** complete for the local simulator. Mentimeter is pending. On `develop`, not merged to `main`.
+
+| Milestone                                              | Status                                                    |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| Detection core, page observer, extraction              | ✅ Done                                                   |
+| Local simulator (25 scenarios)                         | ✅ Done; all pass in Vitest and real Chrome               |
+| Messaging, worker and side panel integration           | ✅ Done                                                   |
+| Pause, Resume, Stop (clears data), reload and restarts | ✅ Done; checked in real Chrome                           |
+| Real-Chrome tests and benchmarks                       | ✅ Done; see [docs/TESTING.md](docs/TESTING.md)           |
+| Documentation                                          | ✅ Done                                                   |
+| Mentimeter adapter                                     | ⏳ Not started; needs an authorized practice session link |
+
+Phase 3 has not been started.
+
 ## Phase 1 — Foundation and Project Setup
 
 **Overall:** complete. Validated locally, checked in real Chrome and pushed to GitHub.

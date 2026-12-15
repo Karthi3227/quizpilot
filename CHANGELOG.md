@@ -3,7 +3,28 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] — Phase 1: Foundation
+## [0.2.0] — Phase 2: Question detection
+
+### Added
+
+- Question detection: page observer, adapter interface, visible-text extraction, normalization, classification, validation and duplicate detection.
+- Local quiz simulator with 25 scenarios (`npm run simulator`).
+- Side panel: detection status, current question with options and extraction details, up to 20 recent questions, and separate clear buttons.
+- Validated detection messages between the page, service worker and side panel.
+- Automatic reconnection after a page reload when Chrome still grants access.
+- Real-Chrome tests (`npm run test:e2e`) and benchmarks (`npm run benchmark`), using `puppeteer-core` as a development dependency.
+
+### Changed
+
+- Stop Session now also clears the current question and history.
+- Privacy and UI wording now says what is read, and when.
+- The content script is replaced correctly when the extension was reloaded while the page stayed open.
+
+### Not included
+
+- Mentimeter support: not built or tested yet.
+
+## [0.1.0] — Phase 1: Foundation
 
 ### Added
 

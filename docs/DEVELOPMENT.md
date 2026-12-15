@@ -27,6 +27,9 @@ npm install
 | `npm run lint`         | ESLint (typescript-eslint strict, React hooks rules, `no-eval`)                   |
 | `npm test`             | Vitest, single run                                                                |
 | `npm run test:watch`   | Vitest, watch mode                                                                |
+| `npm run simulator`    | Serve the quiz simulator on <http://127.0.0.1:5174>                               |
+| `npm run test:e2e`     | Build, then test in real Chrome                                                   |
+| `npm run benchmark`    | Build, then measure detection speed in real Chrome                                |
 | `npm run format`       | Prettier, write                                                                   |
 | `npm run format:check` | Prettier, check only                                                              |
 | `npm run icons`        | Regenerate `public/icons/*.png`                                                   |
@@ -41,6 +44,14 @@ npm install
 
 There is no watch build. Run `npm run build`, then click reload on the extension in
 `chrome://extensions/`. Reopen the popup or side panel to pick up UI changes.
+
+### Simulator and browser tests
+
+The simulator is a separate development page and never part of `dist/`. Its scenarios live in
+`simulator/scenarios.ts` and are shared by the page, the Vitest suite and the real-Chrome tests, so
+a new scenario is tested everywhere. `test:e2e` and `benchmark` start it themselves on port 5174, so
+stop `npm run simulator` first. They open a visible Chrome window with a temporary profile. Set
+`CHROME_PATH` if Chrome is not in its usual place.
 
 ### Debugging in Chrome
 
@@ -79,6 +90,6 @@ git log -1 --format=fuller   # verify Author and Commit lines after committing
 ### Release flow (per phase)
 
 1. Finish the phase on `develop` with `npm run validate` green.
-2. Load `dist/` in Chrome and run the manual checks in [TESTING.md](TESTING.md).
+2. Run `npm run test:e2e`, and the manual checks in [TESTING.md](TESTING.md) for UI changes.
 3. Update `PHASE_STATUS.md` and `CHANGELOG.md`.
 4. Open a pull request from `develop` to `main` on GitHub and merge it after review.

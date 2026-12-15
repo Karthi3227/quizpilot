@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the Phase 1 architecture: what each part does, how they talk to each other, and
+This describes the architecture as of Phase 2: what each part does, how they talk to each other, and
 why it is built this way.
 
 ## Extension components
@@ -9,8 +9,8 @@ why it is built this way.
 | -------------- | ------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Service worker | `src/background/service-worker.ts` → `background/service-worker.js` (ES module) | Background                      | Owns the session controller; routes messages; injects the content script; watches the session tab |
 | Popup          | `src/popup/index.html` → `popup/index.html`                                     | Toolbar popup                   | Quick controls and status                                                                         |
-| Side panel     | `src/sidepanel/index.html` → `sidepanel/index.html`                             | Chrome side panel               | Status, controls, question placeholder, activity, settings                                        |
-| Content script | `src/content/content.ts` → `content/content.js` (IIFE)                          | The session tab, isolated world | Phase 1: answers the connection handshake only                                                    |
+| Side panel     | `src/sidepanel/index.html` → `sidepanel/index.html`                             | Chrome side panel               | Status, controls, current question, history, activity, settings                                   |
+| Content script | `src/content/content.ts` → `content/content.js` (IIFE)                          | The session tab, isolated world | Reads the question and options while the session is active                                        |
 
 The **service worker is the single source of truth.** The popup and side panel never change
 session state themselves. They send requests and show what the service worker reports.
@@ -49,25 +49,62 @@ The same table, as code, is `ALLOWED_TRANSITIONS` in `src/session/sessionTypes.t
   be resumed safely.
 - **Listeners** are notified on every change and can unsubscribe. `dispose()` removes them all.
 
+## Question detection
+
+```
+page change → PageObserver → adapter → normalize → classify → validate → duplicate check
+            → message to worker → DetectionSession → broadcast → side panel
+```
+
+| Part                              | Responsibility                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| `content/observer.ts`             | One `MutationObserver`. Waits 25 ms for changes to settle, 100 ms at most                    |
+| `content/adapters/`               | Knows which pages are supported and where their question and options are                     |
+| `content/domExtractor.ts`         | Reads visible text only; hidden elements are skipped                                         |
+| `detection/questionNormalizer.ts` | Whitespace, option labels, repeated and blank options                                        |
+| `detection/questionClassifier.ts` | Is this multiple choice?                                                                     |
+| `detection/questionValidator.ts`  | Length and count limits (`LIMITS` in `detectionTypes.ts`)                                    |
+| `detection/duplicateDetector.ts`  | Fingerprints; keeps a question's id stable when it returns or is edited                      |
+| `detection/questionDetector.ts`   | Detection state machine and its timers (300 ms before reporting a problem, 10 s for options) |
+| `session/detectionSession.ts`     | Current question and up to 20 recent ones, in `storage.session`                              |
+| `background/monitoring.ts`        | Runs monitoring only while the session is `ACTIVE` and connected; checks page messages       |
+
+**Supported structure.** An adapter needs a container, a question element and option elements it can
+identify reliably. Only `SimulatorAdapter` exists. Pages without an adapter are reported as
+unsupported and not read. Add an adapter only after testing it on the real site.
+
+**Lifecycle.** Start and Resume begin monitoring; Pause and Stop disconnect the observer. Stop,
+closing the tab, or a new session erases the question data. After a worker restart the page keeps
+monitoring, and its next message wakes the worker. After a page reload the worker injects the script
+again and passes it the known questions, so history has no repeats. If the extension itself is
+reloaded, the old script stops and a new one replaces it.
+
 ## Message communication
 
 All message shapes and validators live in `src/shared/messages.ts`. Messages are plain data and
 never carry code.
 
-| Message                                                                 | Direction               | Payload                                                                 |
-| ----------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------- |
-| `START_SESSION`                                                         | UI → worker             | `tabId`                                                                 |
-| `STOP_SESSION`, `PAUSE_SESSION`, `RESUME_SESSION`, `GET_SESSION_STATUS` | UI → worker             | none                                                                    |
-| `OPEN_SIDE_PANEL`                                                       | UI → worker             | `windowId` (fallback path; the popup normally opens the panel directly) |
-| `SESSION_STATE_CHANGED`                                                 | worker → UI (broadcast) | `snapshot`                                                              |
-| `CONTENT_HANDSHAKE`, `CONTENT_DETACH`                                   | worker → content script | none                                                                    |
+| Message                                                                                                                      | Direction                             | Payload                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `START_SESSION`                                                                                                              | UI → worker                           | `tabId`                                                                 |
+| `STOP_SESSION`, `PAUSE_SESSION`, `RESUME_SESSION`, `GET_SESSION_STATUS`                                                      | UI → worker                           | none                                                                    |
+| `OPEN_SIDE_PANEL`                                                                                                            | UI → worker                           | `windowId` (fallback path; the popup normally opens the panel directly) |
+| `GET_CURRENT_QUESTION`, `CLEAR_CURRENT_QUESTION`, `CLEAR_QUESTION_HISTORY`                                                   | UI → worker                           | none                                                                    |
+| `QUESTION_DETECTED`, `QUESTION_READY`, `QUESTION_UPDATED`, `QUESTION_INVALID`, `DETECTION_ERROR`, `DETECTION_STATUS_CHANGED` | content script → worker               | `sessionId`, `event`                                                    |
+| `DETECTION_SNAPSHOT_CHANGED`                                                                                                 | worker → UI (broadcast)               | `detection`                                                             |
+| `CONTENT_START_DETECTION`                                                                                                    | worker → content script               | `sessionId`, `known` questions                                          |
+| `CONTENT_PAUSE_DETECTION`, `CONTENT_GET_METRICS`                                                                             | worker or side panel → content script | none                                                                    |
+| `SESSION_STATE_CHANGED`                                                                                                      | worker → UI (broadcast)               | `snapshot`                                                              |
+| `CONTENT_HANDSHAKE`, `CONTENT_DETACH`                                                                                        | worker → content script               | none                                                                    |
 
-Every request gets a `SessionResponse`: `{ ok: true, snapshot }` or `{ ok: false, error: { code, message } }`.
+Question requests get a `DetectionResponse`; content scripts only ever get `detection: null` back.
+Session requests get a `SessionResponse`: `{ ok: true, snapshot }` or `{ ok: false, error: { code, message } }`.
 
 **Validation.** Each message type has an exact field list. Unknown types, missing or wrongly typed
 fields, extra fields and non-plain objects are all rejected. The router also checks the **sender**:
 requests must come from this extension's own pages (matching extension ID and origin, and not from a
-tab). Content scripts, other extensions and web pages are refused with `UNAUTHORIZED_SENDER`.
+tab). Content scripts may only send detection messages, and only from the top frame of the session's
+tab, with the current session id, while the session is `ACTIVE`. Everything else is refused.
 
 **Failure handling** (`src/shared/messaging.ts`). `sendRequest()` never throws:
 
@@ -84,16 +121,16 @@ synchronously at top level, so an incoming message wakes the worker. The router 
 
 ## Browser APIs
 
-| API                                        | Used for                                                                                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `chrome.runtime.onMessage` / `sendMessage` | Requests, replies and broadcasts                                                          |
-| `chrome.storage.session`                   | Session snapshot (survives worker restarts, cleared when the browser closes)              |
-| `chrome.scripting.executeScript`           | Injecting `content/content.js` into the session tab on Start                              |
-| `chrome.tabs.sendMessage`                  | Handshake and detach messages to the content script                                       |
-| `chrome.tabs.query`                        | Getting the active tab's **id** (no URL or title; the `tabs` permission is not requested) |
-| `chrome.tabs.onRemoved` / `onUpdated`      | Stop the session if its tab closes; mark it disconnected if the tab reloads or navigates  |
-| `chrome.sidePanel.open`                    | Opening the side panel from the popup                                                     |
-| `chrome.windows.getCurrent`                | The window id that `sidePanel.open` needs                                                 |
+| API                                        | Used for                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `chrome.runtime.onMessage` / `sendMessage` | Requests, replies and broadcasts                                                                                 |
+| `chrome.storage.session`                   | Session and detection snapshots (survive worker restarts, cleared when the browser closes)                       |
+| `chrome.scripting.executeScript`           | Injecting `content/content.js` into the session tab on Start                                                     |
+| `chrome.tabs.sendMessage`                  | Handshake and detach messages to the content script                                                              |
+| `chrome.tabs.query`                        | Getting the active tab's **id** (no URL or title; the `tabs` permission is not requested)                        |
+| `chrome.tabs.onRemoved` / `onUpdated`      | Stop the session if its tab closes; mark it disconnected while the tab reloads, then reconnect if access remains |
+| `chrome.sidePanel.open`                    | Opening the side panel from the popup                                                                            |
+| `chrome.windows.getCurrent`                | The window id that `sidePanel.open` needs                                                                        |
 
 `chrome.sidePanel.open()` only works during a user gesture. The popup therefore fetches the window
 id when it opens and calls `open()` synchronously inside the click handler.
@@ -129,8 +166,7 @@ build.
 
 ## Extending in later phases
 
-- Question detection belongs in `src/content/`, sending _validated_ data messages (new types in
-  `messages.ts`) to the worker. Page data must be treated as untrusted.
+- Page data must be treated as untrusted. Site support belongs in `src/content/adapters/`.
 - New session behaviour should go through the controller and `ALLOWED_TRANSITIONS`, with tests.
 - Any new permission must be justified in `docs/SECURITY.md` and added to the allow-lists in
   `scripts/validate-manifest.mjs` and `tests/unit/manifest.test.ts`.
