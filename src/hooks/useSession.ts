@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SessionSnapshot } from '../session/sessionTypes';
-import type { RequestMessage, RequestType } from '../shared/messages';
+import type { SessionRequest } from '../shared/messages';
 import { onSessionStateChanged, sendRequest } from '../shared/messaging';
 import type { ErrorPayload, SessionResponse } from '../shared/types';
 
@@ -8,7 +8,7 @@ export interface SessionApi {
   /** null until the first status reply arrives. */
   snapshot: SessionSnapshot | null;
   error: ErrorPayload | null;
-  pending: RequestType | null;
+  pending: SessionRequest['type'] | null;
   start: () => Promise<void>;
   stop: () => Promise<void>;
   pause: () => Promise<void>;
@@ -28,7 +28,7 @@ function newer(prev: SessionSnapshot | null, next: SessionSnapshot): SessionSnap
 export function useSession(): SessionApi {
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
   const [error, setError] = useState<ErrorPayload | null>(null);
-  const [pending, setPending] = useState<RequestType | null>(null);
+  const [pending, setPending] = useState<SessionRequest['type'] | null>(null);
 
   const apply = useCallback((response: SessionResponse) => {
     if (response.ok) setSnapshot((prev) => newer(prev, response.snapshot));
@@ -58,7 +58,7 @@ export function useSession(): SessionApi {
   }, []);
 
   const run = useCallback(
-    async (message: RequestMessage) => {
+    async (message: SessionRequest) => {
       setPending(message.type);
       setError(null);
       try {

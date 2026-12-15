@@ -8,13 +8,10 @@ import { SessionControls } from '../components/SessionControls';
 import { useActivityLog } from '../hooks/useActivityLog';
 import { useDuration } from '../hooks/useDuration';
 import { useSession } from '../hooks/useSession';
-import { INITIAL_SNAPSHOT, isSessionRunning } from '../session/sessionTypes';
+import { INITIAL_SNAPSHOT } from '../session/sessionTypes';
+import { formatTime } from '../utils/formatTime';
+import { QuestionSection } from './QuestionSection';
 import { SettingsPanel } from './SettingsPanel';
-
-export const NO_SESSION = 'No active practice session';
-export const FUTURE_SUGGESTIONS = 'Question suggestions will appear here in a future phase.';
-
-const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 
 function GearIcon() {
   return (
@@ -34,7 +31,6 @@ export function SidePanel() {
   const durationMs = useDuration(session.snapshot);
   const activity = useActivityLog(session.snapshot);
   const [showSettings, setShowSettings] = useState(false);
-  const running = isSessionRunning(snapshot.state);
 
   const errorMessage =
     session.error?.message ?? (snapshot.state === 'ERROR' ? snapshot.error : null);
@@ -60,13 +56,7 @@ export function SidePanel() {
       {errorMessage && <ErrorBanner message={errorMessage} />}
       <SessionControls session={session} />
 
-      <section aria-labelledby="question-heading">
-        <SectionHeader title="Current question" id="question-heading" />
-        <EmptyState
-          title={running ? 'Session running. Question detection is not available yet.' : NO_SESSION}
-          description={FUTURE_SUGGESTIONS}
-        />
-      </section>
+      <QuestionSection session={snapshot} />
 
       <section aria-labelledby="activity-heading">
         <SectionHeader title="Activity" id="activity-heading" />
@@ -86,7 +76,7 @@ export function SidePanel() {
                   dateTime={new Date(entry.at).toISOString()}
                   className="shrink-0 font-mono text-slate-400 tabular-nums"
                 >
-                  {timeFormat.format(entry.at)}
+                  {formatTime(entry.at)}
                 </time>
                 <span className="text-slate-200">{entry.text}</span>
               </li>
@@ -96,7 +86,9 @@ export function SidePanel() {
       </section>
 
       <p className="text-[11px] leading-relaxed text-slate-400">
-        Phase 1 foundation. QuizPilot does not read page content and does not send data anywhere.
+        QuizPilot reads only the visible question and options on the session tab, and only while a
+        session is active. Stopping clears them. Nothing is sent anywhere, and answers are never
+        suggested or selected.
       </p>
     </main>
   );

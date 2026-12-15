@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMessageRouter, type RouterDeps } from '../../src/background/messageRouter';
 import type { ConnectResult, PageConnector } from '../../src/background/pageConnector';
+import { DetectionSession } from '../../src/session/detectionSession';
 import { SessionController } from '../../src/session/sessionController';
 import type { SessionSnapshot } from '../../src/session/sessionTypes';
 import { EXTENSION_ID, EXTENSION_ORIGIN, POPUP_SENDER } from '../setup/chromeMock';
@@ -13,13 +14,20 @@ function setup(connectResult: ConnectResult = { ok: true }) {
     store: { load: async () => saved, save: async (s) => void (saved = s) },
     logger,
   });
+  const detection = new DetectionSession({
+    load: async () => undefined,
+    save: async () => undefined,
+  });
   const connector = {
     connect: vi.fn<PageConnector['connect']>(async () => connectResult),
+    startDetection: vi.fn<PageConnector['startDetection']>(async () => true),
+    pauseDetection: vi.fn<PageConnector['pauseDetection']>(async () => true),
     disconnect: vi.fn<PageConnector['disconnect']>(async () => undefined),
   };
   const openSidePanel = vi.fn<RouterDeps['openSidePanel']>(async () => undefined);
   const route = createMessageRouter({
     controller,
+    detection,
     ready: controller.init(),
     connector,
     openSidePanel,

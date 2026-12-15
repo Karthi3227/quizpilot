@@ -3,8 +3,10 @@
  * message router, so UI tests exercise the full request → state → broadcast path.
  */
 import { vi } from 'vitest';
+import { createMonitoring } from '../../src/background/monitoring';
 import { createMessageRouter } from '../../src/background/messageRouter';
 import type { ConnectResult, PageConnector } from '../../src/background/pageConnector';
+import { DetectionSession } from '../../src/session/detectionSession';
 import { SessionController } from '../../src/session/sessionController';
 import type { SessionSnapshot } from '../../src/session/sessionTypes';
 import { EXTENSION_ID, EXTENSION_ORIGIN, POPUP_SENDER, type ChromeMock } from './chromeMock';
@@ -20,13 +22,22 @@ export function installFakeBackground(
     store: { load: async () => saved, save: async (s) => void (saved = s) },
     logger,
   });
+  const detection = new DetectionSession({
+    load: async () => undefined,
+    save: async () => undefined,
+  });
   const connector = {
     connect: vi.fn<PageConnector['connect']>(async () => connectResult),
+    startDetection: vi.fn<PageConnector['startDetection']>(async () => true),
+    pauseDetection: vi.fn<PageConnector['pauseDetection']>(async () => true),
     disconnect: vi.fn<PageConnector['disconnect']>(async () => undefined),
   };
+  const ready = controller.init();
+  createMonitoring({ controller, detection, ready, connector, extensionId: EXTENSION_ID });
   const route = createMessageRouter({
     controller,
-    ready: controller.init(),
+    detection,
+    ready,
     connector,
     openSidePanel: async () => undefined,
     extensionId: EXTENSION_ID,
@@ -41,7 +52,14 @@ export function installFakeBackground(
       () => undefined,
     );
   });
+  detection.subscribe((snapshot) => {
+    chromeMock.runtime.onMessage.emit(
+      { type: 'DETECTION_SNAPSHOT_CHANGED', detection: snapshot },
+      { id: EXTENSION_ID },
+      () => undefined,
+    );
+  });
   chromeMock.runtime.sendMessage.mockImplementation((message) => route(message, POPUP_SENDER));
 
-  return { controller, connector };
+  return { controller, connector, detection };
 }

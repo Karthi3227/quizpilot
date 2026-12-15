@@ -36,8 +36,8 @@ export function Popup() {
       </Button>
 
       <p className="text-[11px] leading-relaxed text-slate-400">
-        Phase 1 foundation: session controls only. Question detection and answer suggestions are not
-        available yet. QuizPilot only accesses the current tab after you start a session.
+        While a session is active, QuizPilot reads the visible question and options on this tab.
+        Open the side panel to see them. Answer suggestions are not available yet.
       </p>
     </main>
   );

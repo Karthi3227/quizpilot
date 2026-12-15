@@ -1,12 +1,14 @@
+import type { DetectionSession } from '../session/detectionSession';
 import type { SessionController } from '../session/sessionController';
 import type { TransitionResult } from '../session/sessionTypes';
 import { isRequestMessage, type RequestMessage } from '../shared/messages';
-import { errorResponse, type SessionResponse } from '../shared/types';
+import { errorResponse, type DetectionResponse, type SessionResponse } from '../shared/types';
 import type { Logger } from '../utils/logger';
 import type { PageConnector } from './pageConnector';
 
 export interface RouterDeps {
   controller: SessionController;
+  detection: DetectionSession;
   /** Resolves once persisted state has been restored. */
   ready: Promise<unknown>;
   connector: PageConnector;
@@ -20,7 +22,7 @@ export interface RouterDeps {
 export type MessageRouter = (
   message: unknown,
   sender: chrome.runtime.MessageSender,
-) => Promise<SessionResponse>;
+) => Promise<SessionResponse | DetectionResponse>;
 
 function toResponse(result: TransitionResult): SessionResponse {
   return result.ok ? { ok: true, snapshot: result.snapshot } : { ok: false, error: result.error };
@@ -31,7 +33,7 @@ function toResponse(result: TransitionResult): SessionResponse {
  * from content scripts, other extensions or web pages are refused.
  */
 export function createMessageRouter(deps: RouterDeps): MessageRouter {
-  const { controller, connector, logger } = deps;
+  const { controller, connector, detection, logger } = deps;
 
   const isTrustedSender = (sender: chrome.runtime.MessageSender): boolean =>
     sender.id === deps.extensionId &&
@@ -57,7 +59,7 @@ export function createMessageRouter(deps: RouterDeps): MessageRouter {
     return errorResponse('PAGE_UNSUPPORTED', connection.message);
   }
 
-  async function dispatch(message: RequestMessage): Promise<SessionResponse> {
+  async function dispatch(message: RequestMessage): Promise<SessionResponse | DetectionResponse> {
     switch (message.type) {
       case 'START_SESSION':
         return startSession(message.tabId);
@@ -73,6 +75,14 @@ export function createMessageRouter(deps: RouterDeps): MessageRouter {
         return toResponse(await controller.resume());
       case 'GET_SESSION_STATUS':
         return { ok: true, snapshot: controller.snapshot };
+      case 'GET_CURRENT_QUESTION':
+        return { ok: true, detection: detection.snapshot };
+      case 'CLEAR_CURRENT_QUESTION':
+        await detection.clearCurrent();
+        return { ok: true, detection: detection.snapshot };
+      case 'CLEAR_QUESTION_HISTORY':
+        await detection.clearHistory();
+        return { ok: true, detection: detection.snapshot };
       case 'OPEN_SIDE_PANEL':
         try {
           await deps.openSidePanel(message.windowId);

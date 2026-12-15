@@ -15,7 +15,7 @@ export const WAITING_FOR_ENVIRONMENT = 'Waiting for supported practice environme
 export function websiteStatusText(snapshot: SessionSnapshot): string {
   if (snapshot.pageStatus === 'UNSUPPORTED') return 'Not connected to this page';
   if (snapshot.pageStatus === 'DISCONNECTED') {
-    return 'The tab was reloaded or changed. Stop and start the session again to reconnect.';
+    return 'The page was reloaded or changed. If it does not reconnect, stop and start the session again.';
   }
   if (snapshot.pageStatus === 'CONNECTED' && isSessionRunning(snapshot.state)) {
     return 'Connected to the session tab';

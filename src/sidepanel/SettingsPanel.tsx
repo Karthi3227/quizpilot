@@ -1,10 +1,10 @@
 import { SectionHeader } from '../components/SectionHeader';
 
 const PERMISSIONS: ReadonlyArray<[string, string]> = [
-  ['storage', 'Keeps session state for this browser session only.'],
+  ['storage', 'Keeps the session and its detected questions until you stop.'],
   ['sidePanel', 'Shows this panel.'],
   ['activeTab', 'Temporary access to the current tab, only after you use QuizPilot on it.'],
-  ['scripting', 'Adds a small connection-check script to that tab when a session starts.'],
+  ['scripting', 'Adds the question reader to that tab when a session starts.'],
 ];
 
 export function SettingsPanel() {
@@ -16,7 +16,7 @@ export function SettingsPanel() {
       className="rounded-xl bg-navy-800 p-4 ring-1 ring-navy-600 ring-inset"
     >
       <SectionHeader title="Settings" id="settings-heading" />
-      <p className="text-sm text-slate-300">No settings can be changed in Phase 1.</p>
+      <p className="text-sm text-slate-300">There are no settings to change yet.</p>
       <h3 className="mt-4 mb-1.5 text-xs font-semibold text-slate-400">Permissions in use</h3>
       <dl className="space-y-1.5 text-xs">
         {PERMISSIONS.map(([name, why]) => (

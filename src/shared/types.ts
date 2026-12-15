@@ -1,3 +1,4 @@
+import type { DetectionSnapshot } from '../session/detectionSession';
 import type { SessionErrorCode, SessionSnapshot } from '../session/sessionTypes';
 
 /** Every failure a caller of the messaging layer can observe. */
@@ -10,6 +11,7 @@ export type ErrorCode =
   | 'TIMEOUT'
   | 'MALFORMED_RESPONSE'
   | 'PAGE_UNSUPPORTED'
+  | 'SESSION_INACTIVE'
   | 'SIDE_PANEL_FAILED'
   | 'INTERNAL_ERROR';
 
@@ -18,11 +20,19 @@ export interface ErrorPayload {
   readonly message: string;
 }
 
-/** Reply to every request sent to the service worker. */
-export type SessionResponse =
-  | { readonly ok: true; readonly snapshot: SessionSnapshot }
-  | { readonly ok: false; readonly error: ErrorPayload };
+export interface FailureResponse {
+  readonly ok: false;
+  readonly error: ErrorPayload;
+}
 
-export function errorResponse(code: ErrorCode, message: string): SessionResponse {
+/** Reply to session requests. */
+export type SessionResponse =
+  { readonly ok: true; readonly snapshot: SessionSnapshot } | FailureResponse;
+
+/** Reply to question requests; null when the caller may not read content. */
+export type DetectionResponse =
+  { readonly ok: true; readonly detection: DetectionSnapshot | null } | FailureResponse;
+
+export function errorResponse(code: ErrorCode, message: string): FailureResponse {
   return { ok: false, error: { code, message } };
 }

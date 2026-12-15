@@ -29,9 +29,7 @@ describe('Popup', () => {
     expect(startButton()).toBeEnabled();
     expect(stopButton()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Pause' })).toBeDisabled();
-    expect(
-      screen.getByText(/Question detection and answer suggestions are not available yet/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Answer suggestions are not available yet/)).toBeInTheDocument();
   });
 
   it('Start Session sends START_SESSION for the active tab and shows ACTIVE', async () => {

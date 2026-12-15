@@ -1,3 +1,4 @@
+import type { ExtractedQuestion } from '../detection/detectionTypes';
 import { MESSAGE_TIMEOUT_MS } from '../shared/constants';
 import { isContentReply, type ContentMessage } from '../shared/messages';
 import { withTimeout } from '../utils/withTimeout';
@@ -6,9 +7,16 @@ export const CONTENT_SCRIPT_FILE = 'content/content.js';
 
 export type ConnectResult = { ok: true } | { ok: false; message: string };
 
-/** Connects the session to a tab. Phase 1: inject + handshake only. */
+/** Connects the session to a tab and controls monitoring there. */
 export interface PageConnector {
   connect(tabId: number): Promise<ConnectResult>;
+  /** @returns false if the page did not confirm. */
+  startDetection(
+    tabId: number,
+    sessionId: string,
+    known: readonly ExtractedQuestion[],
+  ): Promise<boolean>;
+  pauseDetection(tabId: number): Promise<boolean>;
   disconnect(tabId: number): Promise<void>;
 }
 
@@ -40,6 +48,15 @@ export function createChromePageConnector(): PageConnector {
   const send = (tabId: number, message: ContentMessage): Promise<unknown> =>
     chrome.tabs.sendMessage(tabId, message);
 
+  async function confirmed(tabId: number, message: ContentMessage): Promise<boolean> {
+    try {
+      const reply = await withTimeout(send(tabId, message), MESSAGE_TIMEOUT_MS, 'page timeout');
+      return isContentReply(reply) && reply.ready;
+    } catch {
+      return false; // Tab closed, navigated or never connected.
+    }
+  }
+
   return {
     async connect(tabId) {
       try {
@@ -47,30 +64,18 @@ export function createChromePageConnector(): PageConnector {
       } catch (err) {
         return { ok: false, message: accessErrorMessage(err) };
       }
-      try {
-        const reply = await withTimeout(
-          send(tabId, { type: 'CONTENT_HANDSHAKE' }),
-          MESSAGE_TIMEOUT_MS,
-          'handshake timeout',
-        );
-        return isContentReply(reply) && reply.ready
-          ? { ok: true }
-          : { ok: false, message: PAGE_NO_HANDSHAKE };
-      } catch {
-        return { ok: false, message: PAGE_NO_HANDSHAKE };
-      }
+      return (await confirmed(tabId, { type: 'CONTENT_HANDSHAKE' }))
+        ? { ok: true }
+        : { ok: false, message: PAGE_NO_HANDSHAKE };
     },
 
+    startDetection: (tabId, sessionId, known) =>
+      confirmed(tabId, { type: 'CONTENT_START_DETECTION', sessionId, known }),
+
+    pauseDetection: (tabId) => confirmed(tabId, { type: 'CONTENT_PAUSE_DETECTION' }),
+
     async disconnect(tabId) {
-      try {
-        await withTimeout(
-          send(tabId, { type: 'CONTENT_DETACH' }),
-          MESSAGE_TIMEOUT_MS,
-          'detach timeout',
-        );
-      } catch {
-        // Tab closed, navigated or never connected: nothing left to clean up.
-      }
+      await confirmed(tabId, { type: 'CONTENT_DETACH' });
     },
   };
 }
