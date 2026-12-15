@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "validate:manifest": "node scripts/validate-manifest.mjs",
     "icons": "node scripts/generate-icons.mjs",
-    "validate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run validate:manifest"
+    "validate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run validate:manifest",
+    "simulator": "vite --config vite.simulator.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

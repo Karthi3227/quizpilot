@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+}
+body {
+  margin: 0 auto;
+  max-width: 1000px;
+  padding: 24px;
+  color: #1c2333;
+  background: #f5f6fa;
+}
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+header p {
+  color: #566;
+}
+main {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+}
+#quiz,
+#controls {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #dde1ea;
+}
+#quiz {
+  min-height: 260px;
+}
+#quiz h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+#quiz ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+#quiz li:not([hidden]) {
+  padding: 12px;
+  border: 1px solid #c9cfdd;
+  border-radius: 8px;
+}
+#controls,
+#controls label,
+fieldset {
+  display: grid;
+  gap: 8px;
+}
+#controls {
+  gap: 16px;
+}
+fieldset {
+  border: 1px solid #dde1ea;
+  border-radius: 8px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  padding: 8px;
+}

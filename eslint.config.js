@@ -8,7 +8,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'simulator/**/*.ts'],
     languageOptions: { globals: { ...globals.browser, ...globals.webextensions } },
     plugins: { 'react-hooks': reactHooks },
     rules: {

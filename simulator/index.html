@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="quizpilot-simulator" content="1" />
+    <title>Practice quiz simulator</title>
+    <link rel="stylesheet" href="./simulator.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Practice quiz simulator</h1>
+      <p>Local test page for QuizPilot AI. Page timer: <span data-ticker>0</span></p>
+    </header>
+    <main>
+      <div id="quiz" aria-label="Quiz"></div>
+      <form id="controls">
+        <label>
+          Scenario
+          <select id="scenario"></select>
+        </label>
+        <label>
+          Option delay (ms)
+          <input id="delay" type="number" min="0" max="20000" step="100" value="1500" />
+        </label>
+        <div class="row">
+          <button type="submit">Run scenario</button>
+          <button type="button" id="next">Run next</button>
+        </div>
+        <fieldset>
+          <legend>Change the current quiz</legend>
+          <div class="row">
+            <button type="button" id="edit">Edit last option</button>
+            <button type="button" id="add">Add option</button>
+            <button type="button" id="rerender">Render again</button>
+            <button type="button" id="noise">Unrelated change</button>
+            <button type="button" id="clear">Clear quiz</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Your own question</legend>
+          <label>Question <input id="own-question" type="text" /></label>
+          <label>Options, one per line <textarea id="own-options" rows="4"></textarea></label>
+          <button type="button" id="own">Show it</button>
+        </fieldset>
+        <p id="status" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
