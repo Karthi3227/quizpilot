@@ -12,9 +12,22 @@ export interface PageConnector {
   disconnect(tabId: number): Promise<void>;
 }
 
-export const PAGE_ACCESS_DENIED =
-  'QuizPilot cannot access this page. Browser pages (chrome://, the Web Store) are always blocked. ' +
-  'On a normal page, click the QuizPilot toolbar icon on that page first so Chrome grants access, then start again.';
+export const PAGE_RESTRICTED =
+  'Chrome does not let extensions run on this page (for example chrome:// pages, new tabs and the Web Store). ' +
+  'Switch to a normal website and start again.';
+
+export const PAGE_NEEDS_GRANT =
+  'QuizPilot does not have access to this tab yet. Click the QuizPilot toolbar icon while on this tab, then press Start Session.';
+
+/**
+ * Chrome reports a missing activeTab grant as "Cannot access contents of the
+ * page/url ... must request permission"; anything else is a page no extension
+ * may touch.
+ */
+function accessErrorMessage(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  return /must request permission/i.test(text) ? PAGE_NEEDS_GRANT : PAGE_RESTRICTED;
+}
 
 export const PAGE_NO_HANDSHAKE =
   'The page did not respond to QuizPilot. Reload the page and try again.';
@@ -31,8 +44,8 @@ export function createChromePageConnector(): PageConnector {
     async connect(tabId) {
       try {
         await chrome.scripting.executeScript({ target: { tabId }, files: [CONTENT_SCRIPT_FILE] });
-      } catch {
-        return { ok: false, message: PAGE_ACCESS_DENIED };
+      } catch (err) {
+        return { ok: false, message: accessErrorMessage(err) };
       }
       try {
         const reply = await withTimeout(

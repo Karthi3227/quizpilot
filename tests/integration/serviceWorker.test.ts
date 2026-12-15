@@ -84,7 +84,19 @@ describe('service worker', () => {
     await startWorker();
     const result = await send({ type: 'START_SESSION', tabId: 7 });
     expect(result.ok === false && result.error.code).toBe('PAGE_UNSUPPORTED');
+    expect(result.ok === false && result.error.message).toMatch(/Switch to a normal website/);
     expect(stored()).toMatchObject({ state: 'ERROR', pageStatus: 'UNSUPPORTED' });
+  });
+
+  it('tells the user to click the toolbar icon when the tab has no activeTab grant', async () => {
+    chromeMock.scripting.executeScript.mockRejectedValueOnce(
+      new Error(
+        'Cannot access contents of the page. Extension manifest must request permission to access the respective host.',
+      ),
+    );
+    await startWorker();
+    const result = await send({ type: 'START_SESSION', tabId: 7 });
+    expect(result.ok === false && result.error.message).toMatch(/Click the QuizPilot toolbar icon/);
   });
 
   it('stops the session when its tab is closed, and ignores other tabs', async () => {

@@ -37,7 +37,7 @@ describe('websiteStatusText', () => {
       /reconnect/,
     );
     expect(websiteStatusText(snap({ state: 'ERROR', pageStatus: 'UNSUPPORTED' }))).toMatch(
-      /not supported/,
+      /Not connected/,
     );
   });
 });

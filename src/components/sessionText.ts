@@ -13,7 +13,7 @@ export const WAITING_FOR_ENVIRONMENT = 'Waiting for supported practice environme
 
 /** Honest, user-facing description of the tab connection. */
 export function websiteStatusText(snapshot: SessionSnapshot): string {
-  if (snapshot.pageStatus === 'UNSUPPORTED') return 'This page is not supported';
+  if (snapshot.pageStatus === 'UNSUPPORTED') return 'Not connected to this page';
   if (snapshot.pageStatus === 'DISCONNECTED') {
     return 'The tab was reloaded or changed. Stop and start the session again to reconnect.';
   }
