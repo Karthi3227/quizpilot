@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "QuizPilot AI",
-  "version": "0.1.0",
-  "description": "Continuous AI/ML MCQ practice assistant. Phase 1 foundation: session controls only.",
+  "version": "0.2.0",
+  "description": "AI/ML MCQ practice assistant. Detects questions and options on supported practice pages while you run a session.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",

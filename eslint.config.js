@@ -22,4 +22,11 @@ export default tseslint.config(
     files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'vite.*.ts'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // Node scripts whose callbacks run inside browser pages.
+    files: ['tests/{e2e,benchmarks}/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser, ...globals.webextensions },
+    },
+  },
 );
