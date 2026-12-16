@@ -1,11 +1,11 @@
 # Privacy
 
-This applies to QuizPilot AI **Phase 4 (version 0.4.0)**.
+This applies to QuizPilot AI **version 0.5.0**.
 
 ## Data collection policy
 
 **What it reads:** while a session is active, the visible question and answer options on the session's
-tab, and only on supported quiz pages (today, the local simulator). To recognise one it checks the
+tab, and only on supported quiz pages (today, the local simulator and quiz slides on `menti.com`). To recognise one it checks the
 page's hostname and a marker in the page. This happens on your device.
 
 Pausing or stopping ends reading. Nothing is read before you press **Start Session**.

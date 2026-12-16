@@ -1,5 +1,9 @@
 # Phase Status
 
+## Mentimeter quiz slides (version 0.5.0)
+
+**Overall:** built, and tested on a local copy of the page. On `develop`, not merged to `main`. A complete question on the real site has not been tested yet. Plain Multiple Choice slides are not supported.
+
 ## Phase 4 — Automatic Cloud Fallback
 
 **Overall:** complete, and tested with the real Groq. Merged to `main`. This is the final planned phase.

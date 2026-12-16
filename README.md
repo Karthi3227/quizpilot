@@ -8,8 +8,8 @@ environments you are authorized to use.
 
 > **Current status: Phase 4 (automatic cloud fallback).** During a session, the extension reads the
 > question and options on a supported page, then suggests an answer with an explanation. If you turn
-> cloud AI on, questions it cannot answer reliably go to Groq automatically. **The only supported page
-> is the local quiz simulator in this repository.** Suggestions can be wrong. QuizPilot never selects
+> cloud AI on, questions it cannot answer reliably go to Groq automatically. **Supported pages:
+> the local quiz simulator and, as a first version, timed quiz slides on Mentimeter.** Suggestions can be wrong. QuizPilot never selects
 > or submits an answer.
 
 ## Features
@@ -136,7 +136,12 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
 
 ## Current limitations
 
-- Only the local simulator is supported. Other sites, including Mentimeter, show _Unsupported page_.
+- Supported: the local simulator, and timed "choose an answer" quiz slides on `menti.com` (tested so far
+  only on a local copy of the page). Other Mentimeter slides are not read, and other sites show
+  _Unsupported page_.
+- On timed Mentimeter slides the suggestion appears only **after the options close**, because those
+  quizzes score speed. It goes away when the next question opens.
+- If Mentimeter changes its page, reading may stop until QuizPilot is updated.
 - On 64 held-out questions, the local engine got 51 of 64 right, 2 wrong, and left
   the rest open. Real quizzes will probably score lower
   ([details](docs/TESTING.md#answer-benchmark)).

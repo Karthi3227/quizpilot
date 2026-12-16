@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] — Mentimeter quiz slides
+
+### Added
+
+- Reading of timed "choose an answer" quiz slides on `menti.com`, using visible text only. The suggestion appears after the options close, not while the question can still be answered.
+- Real-Chrome tests on a local copy of the slide's structure.
+
 ## [0.4.0] — Phase 4: Automatic cloud fallback
 
 ### Added

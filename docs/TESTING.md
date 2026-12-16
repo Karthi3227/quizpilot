@@ -282,3 +282,10 @@ questions right (95.3%) and 3 wrong, against 51 right, 2 wrong and 11 open witho
 
 This is one run on few questions, and the same author wrote the questions and the knowledge base. Groq
 may answer differently another time, so its answers still show no percentage.
+
+## Mentimeter
+
+`tests/integration/mentimeter.test.ts` and `tests/e2e/mentimeter.mjs` use a copy of the visible structure
+of a real slide, recorded from the project owner's own quiz on 2026-12-16. They check that an open
+question is neither shown, stored nor sent, and that it is answered after it closes. The browser test
+needs Node 22.18 or newer.

@@ -79,6 +79,13 @@ monitoring, and its next message wakes the worker. After a page reload the worke
 again and passes it the known questions, so history has no repeats. If the extension itself is
 reloaded, the old script stops and a new one replaces it.
 
+### Timed questions (Mentimeter)
+
+An adapter with `isTimed` marks a site that scores speed. `DetectionRunner` then keeps an open question
+inside the page and reports only the state `QUESTION_OPEN`. The question is reported, and answered, once
+its options have been gone for 500 ms (`CLOSE_SETTLE_MS`). It stays until the next question opens. The
+side panel and Groq therefore never receive a question that can still be answered.
+
 ## Answer engine
 
 ```
