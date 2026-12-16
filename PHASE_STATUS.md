@@ -2,17 +2,18 @@
 
 ## Phase 2 — Question Detection
 
-**Overall:** complete for the local simulator. Mentimeter is pending. On `develop`, not merged to `main`.
+**Overall:** complete for the local simulator. Mentimeter support is deferred by the project owner (2026-12-16) because no practice session is available; it is not built, tested or supported. On `develop`, not merged to `main`.
 
-| Milestone                                              | Status                                                    |
-| ------------------------------------------------------ | --------------------------------------------------------- |
-| Detection core, page observer, extraction              | ✅ Done                                                   |
-| Local simulator (25 scenarios)                         | ✅ Done; all pass in Vitest and real Chrome               |
-| Messaging, worker and side panel integration           | ✅ Done                                                   |
-| Pause, Resume, Stop (clears data), reload and restarts | ✅ Done; checked in real Chrome                           |
-| Real-Chrome tests and benchmarks                       | ✅ Done; see [docs/TESTING.md](docs/TESTING.md)           |
-| Documentation                                          | ✅ Done                                                   |
-| Mentimeter adapter                                     | ⏳ Not started; needs an authorized practice session link |
+| Milestone                                              | Status                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| Detection core, page observer, extraction              | ✅ Done                                                |
+| Local simulator (25 scenarios)                         | ✅ Done; all pass in Vitest and real Chrome            |
+| Messaging, worker and side panel integration           | ✅ Done                                                |
+| Pause, Resume, Stop (clears data), reload and restarts | ✅ Done; checked in real Chrome                        |
+| Real-Chrome tests and benchmarks                       | ✅ Done; see [docs/TESTING.md](docs/TESTING.md)        |
+| Manual check by the project owner                      | ✅ Done; works in their own Chrome (2026-12-16)        |
+| Documentation                                          | ✅ Done                                                |
+| Mentimeter adapter                                     | ⏸️ Deferred; needs an authorized practice session link |
 
 Phase 3 has not been started.
 
