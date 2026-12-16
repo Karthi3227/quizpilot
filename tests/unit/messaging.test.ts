@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_SNAPSHOT } from '../../src/session/sessionTypes';
-import { onSessionStateChanged, sendRequest } from '../../src/shared/messaging';
+import {
+  onSessionStateChanged,
+  OUTDATED_BACKGROUND,
+  sendDetectionRequest,
+  sendRequest,
+} from '../../src/shared/messaging';
 import { EXTENSION_ID, installChromeMock, type ChromeMock } from '../setup/chromeMock';
 
 let chromeMock: ChromeMock;
@@ -94,5 +99,18 @@ describe('onSessionStateChanged', () => {
     unsubscribe();
     chromeMock.runtime.onMessage.emit(valid, { id: EXTENSION_ID });
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('outdated background', () => {
+  it('tells the user to reload when the worker does not know a message', async () => {
+    chromeMock.runtime.sendMessage.mockResolvedValue({
+      ok: false,
+      error: { code: 'MALFORMED_MESSAGE', message: 'Unrecognized or malformed message.' },
+    });
+    expect(await sendDetectionRequest({ type: 'GET_CURRENT_QUESTION' })).toEqual({
+      ok: false,
+      error: { code: 'MALFORMED_MESSAGE', message: OUTDATED_BACKGROUND },
+    });
   });
 });

@@ -27,6 +27,9 @@ export interface SendOptions {
   retries?: number;
 }
 
+export const OUTDATED_BACKGROUND =
+  'QuizPilot was updated but is still running the old version. Open chrome://extensions, click the reload icon on QuizPilot AI, then start the session again.';
+
 const NO_RECEIVER_PATTERN =
   /Receiving end does not exist|Could not establish connection|Extension context invalidated/i;
 
@@ -41,6 +44,11 @@ async function exchange<T extends { readonly ok: true }>(
 ): Promise<T | FailureResponse> {
   for (let attempt = 0; ; attempt++) {
     const result = await sendOnce(message, parse, timeoutMs);
+    // Our own messages are always valid, so the background must be an older
+    // build: Chrome loads new pages from disk but keeps the old worker running.
+    if (!result.ok && result.error.code === 'MALFORMED_MESSAGE') {
+      return errorResponse('MALFORMED_MESSAGE', OUTDATED_BACKGROUND);
+    }
     if (result.ok || result.error.code !== 'NO_RECEIVER' || attempt >= retries) return result;
   }
 }

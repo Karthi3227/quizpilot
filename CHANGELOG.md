@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Privacy and UI wording now says what is read, and when.
 - The content script is replaced correctly when the extension was reloaded while the page stayed open.
 
+### Fixed
+
+- After an update without reloading the extension, the side panel now says to reload it instead of showing "Unrecognized or malformed message".
+
 ### Not included
 
 - Mentimeter support: not built or tested yet.
