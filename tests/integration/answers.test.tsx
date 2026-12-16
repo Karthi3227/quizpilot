@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SETTLE_MS } from '../../src/cloud/fallback';
 import type { ExtractedQuestion } from '../../src/detection/detectionTypes';
 import { DetectionSession, parseDetectionSnapshot } from '../../src/session/detectionSession';
 import { confidenceText } from '../../src/sidepanel/components/AnswerCard';
@@ -25,6 +26,11 @@ const unknown = makeQuestion({ questionId: 'q3', questionText: 'What is the capi
   'Paris',
   'Rome',
 ]);
+
+const ambiguous = makeQuestion(
+  { questionId: 'q4', questionText: 'Which of these is an activation function?' },
+  ['ReLU', 'Tanh', 'Adam'],
+);
 
 const groqReply = (optionId: string) =>
   new Response(
@@ -56,7 +62,10 @@ async function start() {
   return { ...background, ...view, user, detect, turnOn };
 }
 const local = () => screen.getByRole('article', { name: 'Local answer' });
-const askButton = () => screen.queryByRole('button', { name: 'Ask Cloud AI' });
+const status = () => screen.getByRole('status', { name: 'Answer status' });
+const cloudAnswer = () => screen.findByRole('article', { name: 'Cloud AI answer' });
+/** Longer than the fallback waits before sending. */
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 100)));
 
 describe('local answers in the side panel', () => {
   it('shows the suggestion, explanation, method, confidence and time', async () => {
@@ -90,31 +99,85 @@ describe('local answers in the side panel', () => {
   it('never sends anything by itself', async () => {
     const { detect } = await start();
     await detect(unknown);
-    expect(askButton()).not.toBeInTheDocument();
+    await settle();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(chromeMock.permissions.request).not.toHaveBeenCalled();
   });
 });
 
-describe('optional cloud AI in the side panel', () => {
-  it('asks Chrome for access, then Groq only on a click', async () => {
-    const { detect, turnOn, user } = await start();
-    await detect(unknown);
+describe('automatic cloud fallback in the side panel', () => {
+  it('asks Groq without a click when there is no local answer', async () => {
+    const { detect, turnOn } = await start();
     await turnOn();
     expect(chromeMock.permissions.request).toHaveBeenCalledWith({
       origins: ['https://api.groq.com/*'],
     });
-    expect(screen.getByText('Cloud AI (Groq): on')).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
-
     fetchMock.mockResolvedValue(groqReply('A'));
-    await user.click(askButton() as HTMLElement);
-    const cloud = await screen.findByRole('article', { name: 'Cloud AI answer' });
+    await detect(unknown);
+    expect(status()).toHaveTextContent('Local answer unavailable — contacting Groq…');
+    const cloud = await cloudAnswer();
+    expect(status()).toHaveTextContent('Groq answer received.');
     expect(cloud).toHaveTextContent('AParis');
     expect(cloud).toHaveTextContent('Cloud AI (Groq)');
     expect(cloud).toHaveTextContent('AI-generated, not verified');
+    expect(screen.queryByRole('article', { name: 'Local answer' })).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(askButton()).not.toBeInTheDocument(); // Answered: no repeat request.
+  });
+
+  it('asks Groq when several options fit', async () => {
+    const { detect, turnOn } = await start();
+    await turnOn();
+    fetchMock.mockResolvedValue(groqReply('UNSURE'));
+    await detect(ambiguous);
+    expect(local()).toHaveTextContent('Not sure');
+    await cloudAnswer();
+    expect(status()).toHaveTextContent('Not sure — insufficient evidence.');
+  });
+
+  it('shows a reliable local answer without asking Groq, unless the user does', async () => {
+    const { detect, turnOn, user } = await start();
+    await turnOn();
+    await detect(mean);
+    expect(status()).toHaveTextContent('Local answer found.');
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue(groqReply('A'));
+    await user.click(screen.getByRole('button', { name: 'Check with Groq' }));
+    expect(await cloudAnswer()).toHaveTextContent('A3');
+    expect(local()).toHaveTextContent('Numerical');
+  });
+
+  it('works without a key, and says how to add one', async () => {
+    const { detect } = await start();
+    await detect(unknown);
+    expect(status()).toHaveTextContent('Not sure — insufficient evidence.');
+    expect(status()).toHaveTextContent('add an API key in Settings');
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await detect(mean);
+    expect(local()).toHaveTextContent('Numerical');
+  });
+
+  it('does not send a question that is waiting for options', async () => {
+    const { detection, turnOn } = await start();
+    await turnOn();
+    const waiting = makeQuestion({ detectionStatus: 'WAITING_FOR_OPTIONS' }, []);
+    await act(() => detection.apply({ type: 'QUESTION_DETECTED', question: waiting }));
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status', { name: 'Answer status' })).not.toBeInTheDocument();
+  });
+
+  it('explains a failure and offers a retry', async () => {
+    const { detect, turnOn, user } = await start();
+    await turnOn();
+    fetchMock.mockResolvedValue(new Response('{}', { status: 400 }));
+    await detect(unknown);
+    expect(await screen.findByRole('alert')).toHaveTextContent('error 400');
+    expect(status()).toHaveTextContent('Cloud request failed.');
+    fetchMock.mockResolvedValue(groqReply('A'));
+    await user.click(screen.getByRole('button', { name: 'Retry Groq' }));
+    expect(await cloudAnswer()).toHaveTextContent('AParis');
   });
 
   it('keeps the key out of the page, messages and storage', async () => {
@@ -129,50 +192,88 @@ describe('optional cloud AI in the side panel', () => {
   it('stays off when Chrome access is refused', async () => {
     chromeMock.permissions.request.mockResolvedValue(false);
     const { detect, turnOn } = await start();
-    await detect(unknown);
     await turnOn();
     expect(screen.getByRole('alert')).toHaveTextContent('stays off');
-    expect(askButton()).not.toBeInTheDocument();
+    await detect(unknown);
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('never shows a late reply under a newer question', async () => {
-    const { detect, turnOn, user } = await start();
-    await detect(unknown);
+  it('never shows a late reply under a newer question, and reuses saved ones', async () => {
+    const { detect, turnOn } = await start();
     await turnOn();
     let finish: (r: Response) => void = () => undefined;
-    fetchMock.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    await user.click(askButton() as HTMLElement);
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    await detect(unknown);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await detect(mean);
     await act(async () => finish(groqReply('B')));
     expect(screen.queryByRole('article', { name: 'Cloud AI answer' })).not.toBeInTheDocument();
     expect(local()).toHaveTextContent('Numerical');
-    await detect(unknown); // Back to the first question: its own reply is still there.
-    expect(screen.getByRole('article', { name: 'Cloud AI answer' })).toHaveTextContent('BRome');
+
+    fetchMock.mockResolvedValue(groqReply('A'));
+    await detect(unknown);
+    expect(await cloudAnswer()).toHaveTextContent('AParis');
+    await detect(mean);
+    await detect(unknown);
+    expect(await cloudAnswer()).toHaveTextContent('AParis');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/2 sent to Groq, 1 saved answer reused/)).toBeInTheDocument();
+  });
+
+  it('sends nothing while paused, and continues after resuming', async () => {
+    const { detect, turnOn, user } = await start();
+    await turnOn();
+    fetchMock.mockReturnValueOnce(new Promise(() => undefined));
+    await detect(unknown);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    await settle();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(status()).toHaveTextContent('not asked while monitoring is off');
+
+    fetchMock.mockResolvedValue(groqReply('A'));
+    await user.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(await cloudAnswer()).toHaveTextContent('AParis');
   });
 
   it('cancels requests and erases replies on stop', async () => {
     const { detect, turnOn, user } = await start();
-    await detect(unknown);
     await turnOn();
-    let signal: AbortSignal | null | undefined;
-    fetchMock.mockImplementation((_url, init) => {
-      signal = init?.signal;
-      return new Promise(() => undefined);
-    });
-    await user.click(askButton() as HTMLElement);
+    fetchMock.mockReturnValue(new Promise(() => undefined));
+    await detect(unknown);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await user.click(screen.getByRole('button', { name: 'Stop Session' }));
-    await waitFor(() => expect(signal?.aborted).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true));
+    await settle();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 
-  it('forgets a rejected key and explains why', async () => {
+  it('asks again in a new session instead of using the old reply', async () => {
     const { detect, turnOn, user } = await start();
+    await turnOn();
+    fetchMock.mockImplementation(async () => groqReply('A'));
     await detect(unknown);
+    await cloudAnswer();
+    await user.click(screen.getByRole('button', { name: 'Stop Session' }));
+    await user.click(await screen.findByRole('button', { name: 'Start Session' }));
+    await screen.findByText('Active');
+    await detect(unknown);
+    await cloudAnswer();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('forgets a rejected key and explains why', async () => {
+    const { detect, turnOn } = await start();
     await turnOn();
     fetchMock.mockResolvedValue(new Response('{}', { status: 401 }));
-    await user.click(askButton() as HTMLElement);
+    await detect(unknown);
     expect(await screen.findByRole('alert')).toHaveTextContent('did not accept the API key');
     expect(screen.getByText('Cloud AI (Groq): off')).toBeInTheDocument();
+    await detect(mean);
+    expect(local()).toHaveTextContent('Numerical');
   });
 
   it('turning it off removes the access and the key', async () => {

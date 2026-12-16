@@ -1,33 +1,7 @@
 import type { SubmitEvent } from 'react';
 import { Button } from '../../components/Button';
 import { ErrorBanner } from '../../components/ErrorBanner';
-import type { ExtractedQuestion } from '../../detection/detectionTypes';
 import type { CloudAi } from '../../hooks/useCloudAi';
-import { AnswerCard } from './AnswerCard';
-
-/** Sends the shown question to Groq, only when the button is pressed. */
-export function AskCloud({ cloud, question }: { cloud: CloudAi; question: ExtractedQuestion }) {
-  const result = cloud.results[question.questionHash];
-  const isLoading = result === 'loading';
-  const isDone = typeof result === 'object' && result.ok;
-  if (!result && !cloud.hasKey) return null;
-  return (
-    <div className="space-y-2">
-      {cloud.hasKey && !isDone && (
-        <>
-          <Button className="w-full" busy={isLoading} onClick={() => void cloud.ask(question)}>
-            {isLoading ? 'Asking Groq…' : 'Ask Cloud AI'}
-          </Button>
-          <p className="text-[11px] text-slate-400">
-            Sends this question and its options to Groq. Nothing is sent until you click.
-          </p>
-        </>
-      )}
-      {isDone && <AnswerCard answer={result.answer} />}
-      {typeof result === 'object' && !result.ok && <ErrorBanner message={result.message} />}
-    </div>
-  );
-}
 
 export function CloudSettings({ cloud }: { cloud: CloudAi }) {
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -43,10 +17,16 @@ export function CloudSettings({ cloud }: { cloud: CloudAi }) {
         Cloud AI (Groq): {cloud.hasKey ? 'on' : 'off'}
       </h3>
       <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-        Optional. When you click Ask Cloud AI, that question and its options are sent to Groq. Groq
-        may log requests for up to 30 days. Your key stays in this panel&apos;s memory and is
-        forgotten when the panel closes.
+        Optional. While this is on, any question without a reliable local answer is sent to Groq
+        automatically, with its options. Groq may log requests for up to 30 days. Your key stays in
+        this panel&apos;s memory and is forgotten when the panel closes, so keep the panel open.
       </p>
+      {cloud.hasKey && (
+        <p className="mt-2 text-xs text-slate-300">
+          This session: {cloud.sent} sent to Groq, {cloud.reused} saved{' '}
+          {cloud.reused === 1 ? 'answer' : 'answers'} reused.
+        </p>
+      )}
       {cloud.hasKey ? null : (
         <form onSubmit={submit} className="mt-3 space-y-2" autoComplete="off">
           <label htmlFor="groq-key" className="block text-xs text-slate-300">

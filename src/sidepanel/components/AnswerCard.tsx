@@ -1,4 +1,10 @@
-import type { Answer, AnswerMethod, AnswerStatus, Confidence } from '../../intelligence/answer';
+import {
+  estimateConfidence,
+  type Answer,
+  type AnswerMethod,
+  type AnswerStatus,
+  type Confidence,
+} from '../../intelligence/answer';
 
 const METHOD: Readonly<Record<AnswerMethod, string>> = {
   NUMERICAL: 'Numerical',
@@ -14,17 +20,11 @@ const HEADING: Readonly<Record<AnswerStatus, string>> = {
   ERROR: 'Something went wrong',
 };
 
-/** Fewer results than this say too little about reliability. */
-const MIN_SAMPLES = 5;
-
-/**
- * An estimate from past results. Adding one right and one wrong result keeps
- * a short perfect record from being shown as 100%.
- */
-export function confidenceText({ correct, total }: Confidence): string {
-  if (total < MIN_SAMPLES) return 'Not enough data';
-  const percent = Math.round((100 * (correct + 1)) / (total + 2));
-  return `About ${percent}% (right on ${correct} of ${total} similar test questions)`;
+export function confidenceText(confidence: Confidence): string {
+  const estimate = estimateConfidence(confidence);
+  if (estimate === null) return 'Not enough data';
+  const { correct, total } = confidence;
+  return `About ${Math.round(100 * estimate)}% (right on ${correct} of ${total} similar test questions)`;
 }
 
 export function AnswerCard({ answer }: { answer: Answer }) {

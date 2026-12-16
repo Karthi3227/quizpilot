@@ -5,9 +5,8 @@ import { SectionHeader } from '../components/SectionHeader';
 import { useDetection } from '../hooks/useDetection';
 import { isSessionRunning, type SessionSnapshot } from '../session/sessionTypes';
 import type { CloudAi } from '../hooks/useCloudAi';
-import { AnswerCard } from './components/AnswerCard';
-import { AskCloud } from './components/CloudSection';
-import { DetectionStatus } from './components/DetectionStatus';
+import { AnswerSection } from './components/AnswerSection';
+import { StatusLine } from './components/StatusLine';
 import { QuestionDisplay } from './components/QuestionDisplay';
 import { QuestionHistory } from './components/QuestionHistory';
 import { describeDetection } from './detectionText';
@@ -49,7 +48,7 @@ export function QuestionSection({ session, cloud }: { session: SessionSnapshot; 
           }
         />
         {running ? (
-          <DetectionStatus {...describeDetection(session, detection)} />
+          <StatusLine name="Detection status" {...describeDetection(session, detection)} />
         ) : (
           <EmptyState
             title={NO_SESSION}
@@ -58,12 +57,12 @@ export function QuestionSection({ session, cloud }: { session: SessionSnapshot; 
         )}
         {error && <ErrorBanner message={error} />}
         {current && <QuestionDisplay question={current} />}
-        {current && detection.answer && (
-          <>
-            <AnswerCard answer={detection.answer} />
-            <AskCloud cloud={cloud} question={current} />
-          </>
-        )}
+        <AnswerSection
+          question={current}
+          answer={current && detection.answer}
+          isMonitoring={session.state === 'ACTIVE' && session.pageStatus === 'CONNECTED'}
+          cloud={cloud}
+        />
       </section>
 
       {earlier.length > 0 && (

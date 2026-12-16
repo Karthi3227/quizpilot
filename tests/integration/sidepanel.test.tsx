@@ -39,7 +39,9 @@ describe('Side panel', () => {
 
     const question = screen.getByRole('region', { name: 'Current question' });
     expect(within(question).queryByText(NO_SESSION)).not.toBeInTheDocument();
-    expect(within(question).getByRole('status')).toHaveTextContent('Monitoring');
+    expect(within(question).getByRole('status', { name: 'Detection status' })).toHaveTextContent(
+      'Monitoring',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Stop Session' }));
     await within(sessionCard()).findByText('Stopped');
@@ -85,7 +87,7 @@ describe('Side panel — detected questions', () => {
     const detect = (event: PageDetectionEvent) => act(() => background.detection.apply(event));
     return { ...background, user, detect };
   }
-  const status = () => screen.getByRole('status');
+  const status = () => screen.getByRole('status', { name: 'Detection status' });
   const ready = (id: string, text: string, options = ['One', 'Two']): PageDetectionEvent => ({
     type: 'QUESTION_READY',
     question: makeQuestion({ questionId: id, questionText: text }, options),

@@ -95,30 +95,52 @@ describe('askGroq (mock server)', () => {
     });
   });
 
-  it.each<[number, string, Record<string, string>]>([
-    [401, 'did not accept the API key', {}],
-    [403, 'not allowed', {}],
-    [429, 'Try again in 8 seconds', { 'retry-after': '7.2' }],
-    [429, 'Try again later', {}],
-    [400, 'error 400', {}],
-    [503, 'not available right now', {}],
-  ])('explains status %i', async (status, text, headers) => {
+  it.each<[number, string, Record<string, string>, number]>([
+    [401, 'did not accept the API key', {}, 1],
+    [403, 'not allowed', {}, 1],
+    [429, 'Try again in 8 seconds', { 'retry-after': '7.2' }, 2],
+    [429, 'Try again in 600 seconds', { 'retry-after': '600' }, 1],
+    [429, 'Try again later', {}, 1],
+    [400, 'error 400', {}, 1],
+    [503, 'not available right now', {}, 2],
+  ])('explains status %i', async (status, text, headers, requests) => {
+    vi.useFakeTimers();
     fetchMock.mockResolvedValue(
       new Response(`{"error":{"message":"${KEY}"}}`, { status, headers }),
     );
-    const result = await ask();
+    const pending = ask();
+    await vi.advanceTimersByTimeAsync(10_000);
+    vi.useRealTimers();
+    const result = await pending;
     expect(result).toMatchObject({ ok: false, message: expect.stringContaining(text) as string });
     expect(JSON.stringify(result)).not.toContain(KEY);
-    expect(fetchMock).toHaveBeenCalledTimes(1); // No automatic retry.
+    expect(fetchMock).toHaveBeenCalledTimes(requests); // At most one retry.
+  });
+
+  it('succeeds when the retry does', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response('{}', { status: 429, headers: { 'retry-after': '0.01' } }),
+    );
+    fetchMock.mockResolvedValueOnce(reply({ optionId: 'A', explanation: 'x' }));
+    expect(await ask()).toMatchObject({ ok: true });
+  });
+
+  it('does not retry after being cancelled while waiting', async () => {
+    fetchMock.mockResolvedValue(new Response('{}', { status: 503 }));
+    const controller = new AbortController();
+    const result = ask(controller.signal);
+    setTimeout(() => controller.abort(), 20);
+    expect(await result).toMatchObject({ message: 'The request was cancelled.' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('explains being offline and an unreadable reply', async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     expect(await ask()).toMatchObject({
       ok: false,
       message: expect.stringContaining('reached') as string,
     });
-    fetchMock.mockResolvedValueOnce(new Response('<html>'));
+    fetchMock.mockImplementation(async () => new Response('<html>'));
     expect(await ask()).toMatchObject({
       ok: false,
       message: expect.stringContaining('unreadable') as string,

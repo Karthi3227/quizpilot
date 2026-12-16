@@ -16,6 +16,16 @@ export interface Confidence {
   readonly total: number;
 }
 
+/** Fewer results than this say too little about reliability. */
+const MIN_SAMPLES = 5;
+
+/**
+ * Estimated chance of being right, or null without enough results. Adding one
+ * right and one wrong result keeps a short perfect record from counting as 100%.
+ */
+export const estimateConfidence = ({ correct, total }: Confidence): number | null =>
+  total < MIN_SAMPLES ? null : (correct + 1) / (total + 2);
+
 export interface Evidence {
   readonly title: string;
   readonly text: string;

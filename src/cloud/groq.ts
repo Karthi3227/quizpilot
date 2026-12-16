@@ -7,12 +7,22 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 export const GROQ_MODEL = 'openai/gpt-oss-120b';
 
 const TIMEOUT_MS = 20_000;
+const BACKOFF_MS = 1_000;
+/** Longer waits are left to the user or the next question. */
+const MAX_RETRY_WAIT_MS = 10_000;
+const UNKNOWN_LIMIT_MS = 60_000;
+const MAX_LIMIT_MS = 24 * 60 * 60_000;
 const UNSURE = 'UNSURE';
 const MAX_EXPLANATION = 1000;
 
 export type CloudResult =
   | { readonly ok: true; readonly answer: Answer }
-  | { readonly ok: false; readonly message: string; readonly isBadKey?: boolean };
+  | {
+      readonly ok: false;
+      readonly message: string;
+      readonly isBadKey?: boolean;
+      readonly blockedUntil?: number;
+    };
 
 const INSTRUCTION =
   'You help a student practise multiple-choice questions on artificial intelligence, machine ' +
@@ -74,34 +84,76 @@ function parseReply(body: unknown): { optionId: string; explanation: string } | 
   }
 }
 
-function explainStatus(response: Response): CloudResult {
-  switch (response.status) {
-    case 401:
-      return {
+/** One failed attempt. `retryInMs` is set when trying again may help. */
+interface Failure {
+  readonly result: Extract<CloudResult, { ok: false }>;
+  readonly retryInMs?: number;
+}
+
+function explainStatus(response: Response): Failure {
+  const { status } = response;
+  if (status === 401) {
+    const message = 'Groq did not accept the API key. Enter it again in Settings.';
+    return { result: { ok: false, isBadKey: true, message } };
+  }
+  if (status === 403) {
+    return { result: { ok: false, message: 'This Groq key is not allowed to use the model.' } };
+  }
+  if (status === 429) {
+    const seconds = Number(response.headers.get('retry-after'));
+    const waitMs = Math.min(seconds > 0 ? seconds * 1000 : UNKNOWN_LIMIT_MS, MAX_LIMIT_MS);
+    const wait = seconds > 0 ? `in ${Math.ceil(seconds)} seconds` : 'later';
+    return {
+      result: {
         ok: false,
-        isBadKey: true,
-        message: 'Groq did not accept the API key. Enter it again.',
-      };
-    case 403:
-      return { ok: false, message: 'This Groq key is not allowed to use the model.' };
-    case 429: {
-      const seconds = Number(response.headers.get('retry-after'));
-      const wait =
-        seconds > 0 ? ` Try again in ${Math.ceil(seconds)} seconds.` : ' Try again later.';
-      return { ok: false, message: `The Groq rate limit was reached.${wait}` };
-    }
-    default:
-      return {
-        ok: false,
-        message:
-          response.status >= 500
-            ? 'Groq is not available right now. Try again later.'
-            : `Groq could not process this question (error ${response.status}).`,
-      };
+        blockedUntil: Date.now() + waitMs,
+        message: `The Groq rate limit was reached. Try again ${wait}.`,
+      },
+      ...(waitMs <= MAX_RETRY_WAIT_MS && { retryInMs: waitMs }),
+    };
+  }
+  if (status >= 500 || status === 498) {
+    const message = 'Groq is not available right now. Try again later.';
+    return { result: { ok: false, message }, retryInMs: BACKOFF_MS };
+  }
+  const message = `Groq could not process this question (error ${status}).`;
+  return { result: { ok: false, message } };
+}
+
+/** Resolves early when cancelled. */
+const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true });
+  });
+
+async function send(
+  question: ExtractedQuestion,
+  apiKey: string,
+  signal: AbortSignal,
+): Promise<{ readonly body: unknown } | Failure> {
+  try {
+    const response = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(buildRequest(question)),
+      signal,
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+    });
+    return response.ok ? { body: await response.json() } : explainStatus(response);
+  } catch {
+    const message = 'Groq could not be reached or sent an unreadable reply.';
+    return { result: { ok: false, message }, retryInMs: BACKOFF_MS };
   }
 }
 
-/** Sends one question to Groq. Never throws, never retries, and never logs. */
+/**
+ * Sends one question to Groq, with at most one retry after a temporary failure.
+ * Never throws and never logs. The time limit covers everything.
+ */
 export async function askGroq(
   question: ExtractedQuestion,
   apiKey: string,
@@ -110,25 +162,22 @@ export async function askGroq(
 ): Promise<CloudResult> {
   const startedAt = performance.now();
   const timeout = AbortSignal.timeout(timeoutMs);
-  let body: unknown;
-  try {
-    const response = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(buildRequest(question)),
-      signal: AbortSignal.any([signal, timeout]),
-      credentials: 'omit',
-      redirect: 'error',
-      cache: 'no-store',
-      referrerPolicy: 'no-referrer',
-    });
-    if (!response.ok) return explainStatus(response);
-    body = await response.json();
-  } catch {
-    if (signal.aborted) return { ok: false, message: 'The request was cancelled.' };
-    if (timeout.aborted) return { ok: false, message: 'Groq took too long to reply. Try again.' };
-    return { ok: false, message: 'Groq could not be reached or sent an unreadable reply.' };
+  const either = AbortSignal.any([signal, timeout]);
+  let outcome = await send(question, apiKey, either);
+  if ('result' in outcome && outcome.retryInMs !== undefined && !either.aborted) {
+    const timeLeft = timeoutMs - (performance.now() - startedAt);
+    if (outcome.retryInMs < timeLeft) {
+      await wait(outcome.retryInMs, either);
+      if (!either.aborted) outcome = await send(question, apiKey, either);
+    }
   }
+  if (signal.aborted) return { ok: false, message: 'The request was cancelled.' };
+  if ('result' in outcome) {
+    return timeout.aborted
+      ? { ok: false, message: 'Groq took too long to reply. Try again.' }
+      : outcome.result;
+  }
+  const { body } = outcome;
 
   const reply = parseReply(body);
   const option = question.options.find((o) => o.optionId === reply?.optionId);

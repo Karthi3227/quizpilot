@@ -1,6 +1,6 @@
 import { SectionHeader } from '../components/SectionHeader';
 import type { CloudAi } from '../hooks/useCloudAi';
-import { CloudSettings } from './components/CloudSection';
+import { CloudSettings } from './components/CloudSettings';
 
 const PERMISSIONS: ReadonlyArray<[string, string]> = [
   ['storage', 'Keeps the session and its detected questions until you stop.'],
@@ -29,7 +29,7 @@ export function SettingsPanel({ cloud }: { cloud: CloudAi }) {
         ))}
       </dl>
       <p className="mt-4 text-[11px] text-slate-400">
-        Version {version}. Questions leave your browser only when you click Ask Cloud AI.
+        Version {version}. Questions leave your browser only while cloud AI is on.
       </p>
     </section>
   );

@@ -31,7 +31,7 @@ export function SidePanel() {
   const snapshot = session.snapshot ?? INITIAL_SNAPSHOT;
   const durationMs = useDuration(session.snapshot);
   const activity = useActivityLog(session.snapshot);
-  const cloud = useCloudAi(isSessionRunning(snapshot.state));
+  const cloud = useCloudAi(isSessionRunning(snapshot.state) ? snapshot.sessionId : null);
   const [showSettings, setShowSettings] = useState(false);
 
   const errorMessage =
