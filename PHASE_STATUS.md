@@ -1,5 +1,17 @@
 # Phase Status
 
+## Phase 4 — Automatic Cloud Fallback
+
+**Overall:** built and tested with a fake Groq. On `develop`, not merged to `main`. This is the final planned phase.
+
+| Milestone                                                    | Status                                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Automatic fallback, saved replies, cancelling, limited retry | ✅ Done                                                              |
+| Answer status, retry and optional check in the side panel    | ✅ Done                                                              |
+| Full workflow in real Chrome with a fake Groq                | ✅ Done                                                              |
+| Speed measurements with a fake Groq                          | ✅ Done, see [docs/TESTING.md](docs/TESTING.md#phase-4-test-results) |
+| Real Groq accuracy and speed                                 | ⏳ Waiting for the owner to run `npm run test:groq`                  |
+
 ## Phase 3 — Hybrid Intelligence Engine
 
 **Overall:** local answers complete. The cloud option is built, but tested only with a fake server. Merged to `main`.
@@ -12,8 +24,6 @@
 | Side panel answers, caching, clearing on stop | ✅ Done; checked in real Chrome                                                                      |
 | Optional Groq client                          | ✅ Built; ⏳ real service not tested, needs the owner's key                                          |
 | Human review of questions and knowledge       | ⏳ Waiting for the owner or a teacher                                                                |
-
-Phase 4 has not been started.
 
 ## Phase 2 — Question Detection
 

@@ -28,7 +28,7 @@ https://api.groq.com`, so they cannot contact any other site. No inline scripts,
   rejects `unsafe-eval`, `unsafe-inline` and remote origins in the CSP, and remote resources in
   the built HTML.
 - **No remote code.** Everything runs from the packaged extension. The only network request is
-  the one to Groq when you click Ask Cloud AI.
+  to Groq, and only while you have cloud AI turned on.
 - **Validated messages.** Every message is checked against an exact schema (`src/shared/messages.ts`).
   Unknown types and extra or wrongly typed fields are rejected. Messages are data only and never
   carry code, selectors or URLs.
@@ -51,6 +51,8 @@ https://api.groq.com`, so they cannot contact any other site. No inline scripts,
 - **API key in memory only.** It is held by the open side panel and sent only to Groq, in a request
   header. It is never in Chrome storage, messages, logs or the page. This does not protect it from
   malware or from someone using your unlocked computer.
+- **Limited sending.** One request at a time, only for the question being shown, with at most one
+  automatic retry. Pause, Stop and turning it off cancel it.
 - **Cloud replies are untrusted.** The format and option are checked, and the text is shown as plain
   text. Question text is sent as data with an instruction to ignore commands inside it.
 - **No secrets.** No API keys, tokens or credentials exist in code or config. `.gitignore`

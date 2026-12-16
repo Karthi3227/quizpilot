@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the architecture as of Phase 3: what each part does, how they talk to each other, and
+This describes the architecture as of Phase 4: what each part does, how they talk to each other, and
 why it is built this way.
 
 ## Extension components
@@ -86,7 +86,7 @@ QUESTION_READY → DetectionSession → AnswerEngine → question and answer sav
                                      1. numerical solver   (solvers/)
                                      2. rules              (rules.ts)
                                      3. local knowledge    (retrieval.ts, knowledge/)
-side panel → "Ask Cloud AI" click → Groq                   (cloud/groq.ts)
+side panel → is the local answer reliable? → no → Groq     (cloud/fallback.ts, cloud/groq.ts)
 ```
 
 The first method that can settle the question answers it. Everything local runs in the service worker.
@@ -105,9 +105,24 @@ The first method that can settle the question answers it. Everything local runs 
 - **No stale answers:** the answer is part of the detection snapshot and is replaced together with its
   question. Cloud replies are stored by question fingerprint. Results are cached and erased on stop.
 
-**Cloud.** The side panel calls Groq itself, so the key never crosses to another part of the
-extension. There is one request per click, with a 20 s limit and no retries. The reply must match a
-fixed format and name an existing option.
+### Automatic cloud fallback
+
+The side panel calls Groq itself, so the key never crosses to another part of the extension.
+`CloudFallback` (`cloud/fallback.ts`) holds the key and decides what is sent:
+
+- **Reliable** means a suggested option whose measured confidence is at least 80%
+  (`MIN_LOCAL_CONFIDENCE`), from at least 5 tuning questions. Today every kind of local suggestion
+  passes, so Groq gets the questions left uncertain, unresolved or failed.
+- **When:** only with a key, a complete question, and a session that is active and connected. It waits
+  250 ms (`SETTLE_MS`) so options that appear one by one cost one request.
+- **One at a time:** a newer question, Pause, Stop or turning it off cancels the request, and a late
+  reply is ignored. Replies are stored by question fingerprint, which covers the text and options.
+- **Saved replies:** a returning question uses its saved reply. Stop and a new session erase them.
+- **Failures:** one retry after 1 s if Groq cannot be reached, sends an unreadable reply or has a
+  server error. After a rate limit it retries once if Groq asks for 10 s or less; otherwise automatic
+  requests wait until the limit ends. 20 s in total. A wrong key or an invalid reply is not retried.
+- **Reply checks:** it must match a fixed format and name an existing option, or `UNSURE`, which is
+  shown as "Not sure". No percentage is shown, because none has been measured.
 
 **Adding knowledge:** add a line to a file in `knowledge/`, run `node scripts/check-sources.mjs`, then
 `node tests/benchmarks/intelligence.mjs --calibrate`. Do not change the engine because of held-out
@@ -199,7 +214,7 @@ is split into chunks, which a module worker may import. The content script is bu
 cannot use `import`. `scripts/validate-manifest.mjs` checks this and the rest of `dist/` after every
 build.
 
-## Extending in later phases
+## Extending
 
 - Page data must be treated as untrusted. Site support belongs in `src/content/adapters/`.
 - New session behaviour should go through the controller and `ALLOWED_TRANSITIONS`, with tests.

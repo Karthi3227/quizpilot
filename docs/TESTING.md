@@ -9,6 +9,8 @@ npx vitest run tests/unit   # one folder
 npm run test:e2e            # real Chrome (opens a window)
 npm run benchmark           # real-Chrome speed measurements
 npm run benchmark:answers   # answer accuracy on the tuning questions
+npm run benchmark:fallback  # cloud fallback speed, with a fake Groq
+npm run test:groq           # the real Groq, with your own key
 npm run validate            # typecheck + lint + tests + build + manifest validation
 ```
 
@@ -44,8 +46,9 @@ npm run validate            # typecheck + lint + tests + build + manifest valida
 | Numerical solvers         | `tests/unit/solvers.test.ts`              | 50    | Hand-worked answers for every solver; unused numbers, missing inputs and ties give no result                                                                                                                                                                                                                                                                                                                 |
 | Answer engine             | `tests/unit/engine.test.ts`               | 24    | Method choice, uncertain and unresolved questions, option order, answer format validation                                                                                                                                                                                                                                                                                                                    |
 | Knowledge and dataset     | `tests/unit/knowledge.test.ts`            | 21    | Complete entries, unique names, search, locked split, recalculated answers, calibration                                                                                                                                                                                                                                                                                                                      |
-| Groq client               | `tests/unit/groq.test.ts`                 | 17    | What is sent, reply validation, errors, timeout and cancelling, with a mock server                                                                                                                                                                                                                                                                                                                           |
-| Answers in the side panel | `tests/integration/answers.test.tsx`      | 19    | Local answers, opt-in, key handling, late replies, clearing on stop                                                                                                                                                                                                                                                                                                                                          |
+| Groq client               | `tests/unit/groq.test.ts`                 | 20    | What is sent, reply validation, errors, timeout and cancelling, with a mock server                                                                                                                                                                                                                                                                                                                           |
+| Cloud fallback            | `tests/unit/fallback.test.ts`             | 22    | When Groq is asked; saved replies, cancelling, pause, stop, rate limits, rejected key                                                                                                                                                                                                                                                                                                                        |
+| Answers in the side panel | `tests/integration/answers.test.tsx`      | 26    | Local answers, opt-in, key handling, late replies, clearing on stop                                                                                                                                                                                                                                                                                                                                          |
 
 The built extension is also checked by `npm run validate:manifest` (`scripts/validate-manifest.mjs`):
 MV3 shape, permission allow-list, no host permissions or static content scripts, safe CSP, every
@@ -220,3 +223,43 @@ include Phase 2 detection. The cloud path has no measurements because the real s
 | endToEnd           | 300     | 25.20 | 25.90  | 27.00 | 27.20 | 29.50 | < 200  | yes           |
 | pageToSidePanel    | 300     | 28.50 | 29.70  | 31.50 | 32.90 | 70.10 | none   | n/a           |
 | localAnswer        | 134     | 0.10  | 1.20   | 1.90  | 2.20  | 2.60  | none   | n/a           |
+
+## Phase 4 test results
+
+Recorded on 2026-12-16 (Windows 11, Node 22.22.0, Chrome 159.0.8154.58).
+
+| Check                   | Result                                                              |
+| ----------------------- | ------------------------------------------------------------------- |
+| `npm run validate`      | ✅ exit code 0, **409 / 409** unit and integration tests passed     |
+| `tests/e2e/run.mjs`     | ✅ **48 / 48** detection and session checks passed                  |
+| `tests/e2e/answers.mjs` | ✅ **35 / 35** answer and fallback checks passed, six runs in a row |
+
+One earlier run of `answers.mjs` failed because a button was not found. It did not happen again in 15
+repeats, 7 of them under heavy load. The likely cause is the test's button lookup, which did not look
+again on a still page. It now does, but the cause was not proven.
+
+**All Phase 4 tests use a fake Groq.** They do not test Chrome's permission dialog.
+
+### Fallback speed with a fake Groq
+
+`npm run benchmark:fallback` sends all 134 benchmark questions through real Chrome. The fake Groq always
+replies after 500 ms. Of the rest, 250 ms is the planned wait for the question to settle. **The real
+service will take a different time.**
+
+| Page change → answer visible (ms)            | Samples | Median | P95   | P99   |
+| -------------------------------------------- | ------- | ------ | ----- | ----- |
+| Reliable local answer                        | 97      | 29.3   | 31.0  | 32.0  |
+| Groq fallback, including the fake reply time | 37      | 797.3  | 811.9 | 850.6 |
+| Saved Groq answer                            | 37      | 29.0   | 30.2  | 30.4  |
+
+- Questions that needed Groq: 37 of 134 (27.6%). Real quizzes may need it more often.
+- In a repeat pass over those 37 questions, all 37 used their saved answer and nothing was sent.
+
+### Testing the real Groq
+
+Run `npm run test:groq` in a normal terminal and type your key at the hidden prompt. It sends the 37
+questions that the local engine leaves open, one every 7 seconds, and prints accuracy and speed. It uses
+at least 37 requests of your daily limit. **It has not been run yet.**
+
+These questions were chosen because the local engine could not answer them, so the result describes the
+fallback, not Groq in general.

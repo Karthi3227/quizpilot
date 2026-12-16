@@ -21,18 +21,20 @@ npm install
 
 ## Development commands
 
-| Command                | Purpose                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| `npm run typecheck`    | `tsc` for app and tests (`tsconfig.json`) and build config (`tsconfig.node.json`) |
-| `npm run lint`         | ESLint (typescript-eslint strict, React hooks rules, `no-eval`)                   |
-| `npm test`             | Vitest, single run                                                                |
-| `npm run test:watch`   | Vitest, watch mode                                                                |
-| `npm run simulator`    | Serve the quiz simulator on <http://127.0.0.1:5174>                               |
-| `npm run test:e2e`     | Build, then test in real Chrome                                                   |
-| `npm run benchmark`    | Build, then measure detection speed in real Chrome                                |
-| `npm run format`       | Prettier, write                                                                   |
-| `npm run format:check` | Prettier, check only                                                              |
-| `npm run icons`        | Regenerate `public/icons/*.png`                                                   |
+| Command                      | Purpose                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `npm run typecheck`          | `tsc` for app and tests (`tsconfig.json`) and build config (`tsconfig.node.json`) |
+| `npm run lint`               | ESLint (typescript-eslint strict, React hooks rules, `no-eval`)                   |
+| `npm test`                   | Vitest, single run                                                                |
+| `npm run test:watch`         | Vitest, watch mode                                                                |
+| `npm run simulator`          | Serve the quiz simulator on <http://127.0.0.1:5174>                               |
+| `npm run test:e2e`           | Build, then test in real Chrome                                                   |
+| `npm run benchmark`          | Build, then measure detection speed in real Chrome                                |
+| `npm run benchmark:fallback` | Build, then measure the cloud fallback with a fake Groq                           |
+| `npm run test:groq`          | Test the real Groq with your own key; run it in a normal terminal                 |
+| `npm run format`             | Prettier, write                                                                   |
+| `npm run format:check`       | Prettier, check only                                                              |
+| `npm run icons`              | Regenerate `public/icons/*.png`                                                   |
 
 ## Build commands
 

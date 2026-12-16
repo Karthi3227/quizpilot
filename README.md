@@ -6,8 +6,9 @@ QuizPilot AI is meant to help you practise beginner-to-intermediate questions on
 Intelligence, Machine Learning, Deep Learning, NLP, Generative AI and Data Science, in practice
 environments you are authorized to use.
 
-> **Current status: Phase 3 (local answers).** During a session, the extension reads the question and
-> options on a supported page, then suggests an answer with an explanation. **The only supported page
+> **Current status: Phase 4 (automatic cloud fallback).** During a session, the extension reads the
+> question and options on a supported page, then suggests an answer with an explanation. If you turn
+> cloud AI on, questions it cannot answer reliably go to Groq automatically. **The only supported page
 > is the local quiz simulator in this repository.** Suggestions can be wrong. QuizPilot never selects
 > or submits an answer.
 
@@ -18,7 +19,8 @@ environments you are authorized to use.
 - **Suggested answers, worked out on your computer:** calculations (precision, recall, mean,
   probability, gradient descent, matrices and more), rules, and a search of 339 AI/ML concepts. Each
   shows its explanation, method, measured confidence, time and evidence. When it isn't sure, it says so.
-- **Optional cloud AI (Groq):** off by default. It is used only when you click **Ask Cloud AI**.
+- **Optional cloud AI (Groq):** off by default. While it is on, a question without a reliable local
+  answer is sent to Groq **automatically**. Reliable local answers never wait and are not sent.
 - **Question view:** current question, options, extraction details and up to 20 recent questions,
   each clearable. **Stop Session clears all of it.**
 - **Local quiz simulator:** 25 scenarios for trying and testing detection (`npm run simulator`).
@@ -62,7 +64,8 @@ src/
 tests/unit/            Pure logic tests
 tests/integration/     Router, service worker, content script and UI tests
 tests/e2e/             Real-Chrome tests (puppeteer-core)
-tests/benchmarks/      Real-Chrome speed measurements
+tests/benchmarks/      Speed and answer accuracy measurements
+tests/live/            Manual test of the real Groq service
 simulator/             Local quiz simulator (not part of the extension)
 scripts/               Icon generator, built-manifest validator
 docs/                  Architecture, development, testing, security, privacy
@@ -99,9 +102,15 @@ After you rebuild, click the reload icon on the extension's card in `chrome://ex
 
 1. Open the side panel, then **Settings** (the gear).
 2. Enter your own Groq API key and click **Turn on cloud AI**. Chrome asks for access to Groq.
-3. Click **Ask Cloud AI** under a question. Only that question and its options are sent.
+3. Keep the side panel open. Questions without a reliable local answer, and their options, are now sent
+   to Groq without another click.
 
-The key is kept in the side panel's memory. Closing the panel forgets it.
+The key is kept in the side panel's memory only. **Closing the panel forgets it and stops the
+fallback.** Turning cloud AI off also removes Chrome's access to Groq.
+
+Groq limits how much you can send: its docs list base limits of 10 requests a minute and 100 a day for
+this model, and your account may differ. Settings shows how many questions were sent this session.
+**Check with Groq** on a local answer also uses one request.
 
 ## Development commands
 
@@ -116,6 +125,8 @@ The key is kept in the side panel's memory. Closing the panel forgets it.
 | `npm run test:e2e`                | Builds, then tests the extension in your installed Chrome        |
 | `npm run benchmark`               | Builds, then measures detection speed in Chrome                  |
 | `npm run benchmark:answers`       | Scores the answer engine on the tuning questions                 |
+| `npm run benchmark:fallback`      | Builds, then measures the cloud fallback with a fake Groq        |
+| `npm run test:groq`               | Tests the real Groq with your own key, typed at a hidden prompt  |
 | `npm run validate:manifest`       | Validates the built `dist/` (permissions, CSP, referenced files) |
 | `npm run validate`                | Typecheck, lint, tests, build and manifest check                 |
 | `npm run format` / `format:check` | Prettier                                                         |
@@ -130,7 +141,9 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
   the rest open. Real quizzes will probably score lower
   ([details](docs/TESTING.md#answer-benchmark)).
 - It matches words, not meaning, so reworded questions and most "which is NOT" questions stay open.
-- Groq has been tested only with a fake server so far.
+- A local answer can be wrong and still count as reliable, so it is not sent to Groq automatically.
+- The fallback has been tested only with a fake Groq so far. Real accuracy and speed are unknown.
+- The fallback works only while the side panel is open.
 - Only text is read. Images, shadow DOM, iframes and the structure of rendered formulas are not.
 - Chrome slows timers in background tabs, so detection can lag while the quiz tab is hidden.
 - QuizPilot can only connect to a tab where you have clicked its toolbar icon (`activeTab`).
@@ -141,14 +154,14 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
 
 ## Roadmap
 
-| Phase                         | Scope                                                           |
-| ----------------------------- | --------------------------------------------------------------- |
-| 1. Foundation                 | Extension shell, session lifecycle, messaging, UI, tests, docs  |
-| 2. Question detection         | Read question and option text on supported practice pages       |
-| **3. Intelligence (current)** | Numerical solvers, rules, local knowledge and optional cloud AI |
-| 4. To be decided              | Not planned in detail yet, for example practice statistics      |
+| Phase                               | Scope                                                           |
+| ----------------------------------- | --------------------------------------------------------------- |
+| 1. Foundation                       | Extension shell, session lifecycle, messaging, UI, tests, docs  |
+| 2. Question detection               | Read question and option text on supported practice pages       |
+| 3. Intelligence                     | Numerical solvers, rules, local knowledge and optional cloud AI |
+| **4. Automatic fallback (current)** | Groq answers what the local engine cannot, without a click      |
 
-Later phases are plans, not commitments, and will be scoped separately.
+Phase 4 is the final planned phase.
 
 ## Documentation
 

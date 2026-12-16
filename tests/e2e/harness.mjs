@@ -22,10 +22,16 @@ export async function until(read, accept = Boolean, timeoutMs = 8000) {
   }
 }
 
+/**
+ * Looks again every 40 ms. waitForSelector only looks again when elements
+ * change, so on a still page one early miss would never be corrected.
+ */
 export async function click(page, name) {
-  const button = await page.waitForSelector(`::-p-aria([name="${name}"][role="button"])`, {
-    timeout: 8000,
-  });
+  const button = await until(() => page.$(`::-p-aria([name="${name}"][role="button"])`));
+  if (!button) {
+    const text = await page.evaluate(() => document.body.innerText).catch(String);
+    throw new Error(`No button "${name}". The page shows:\n${text}`);
+  }
   await button.click();
 }
 

@@ -1,6 +1,6 @@
 # Privacy
 
-This applies to QuizPilot AI **Phase 3 (version 0.3.0)**.
+This applies to QuizPilot AI **Phase 4 (version 0.4.0)**.
 
 ## Data collection policy
 
@@ -41,9 +41,15 @@ To clear it at any time, stop the session, or close the browser.
 By default, QuizPilot AI **makes no network requests**, and suggested answers are worked out on your
 device.
 
-**Cloud AI is off until you turn it on.** Then, each time you click **Ask Cloud AI**, these go to Groq:
-the question text, its options, a fixed instruction and your API key. Nothing else is sent, and nothing
-is sent without that click. Groq states that it does not keep requests by default but may log them for
+**Cloud AI is off until you turn it on** by entering a key and allowing access in Chrome. While it is
+on, each question without a reliable local answer is sent to Groq **automatically, without another
+click**. **Check with Groq** and **Retry Groq** also send the current question. What is sent: the
+question text, its options, a fixed instruction and your API key. Nothing else.
+
+Nothing is sent while the session is paused or stopped, or after you turn cloud AI off or close the side
+panel. If a page shows something private as a question, it could be sent, so turn cloud AI off there.
+
+Groq states that it does not keep requests by default but may log them for
 up to 30 days for reliability or abuse checks, and that you can opt out in its
 [Data Controls](https://console.groq.com/settings/data-controls).
 
@@ -51,8 +57,7 @@ QuizPilot has no server and loads no remote
 scripts, fonts or images. All code ships inside the extension package, and the content security
 policy blocks remote code.
 
-## Future phases
+## Changes
 
-Later phases may change what is read or sent. Before any of
-these ship, this policy will be updated to say exactly what is read, what (if anything) leaves the
-device, and how to opt in or out. Cloud features are planned to be **off by default**.
+Before any change to what is read or sent, this policy will be updated to say exactly what is read, what (if anything) leaves the
+device, and how to opt in or out.

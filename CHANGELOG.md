@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] — Phase 4: Automatic cloud fallback
+
+### Added
+
+- While cloud AI is on, questions without a reliable local answer go to Groq automatically.
+- Saved replies, one request at a time, cancelling on a new question, Pause or Stop, one limited retry, and waiting out rate limits.
+- Answer status line, **Retry Groq** after a failure, and **Check with Groq** on local answers.
+- Fallback benchmark with a fake Groq (`npm run benchmark:fallback`) and a test of the real one (`npm run test:groq`).
+
+### Changed
+
+- **Turning cloud AI on now allows automatic sending.** Before, each question needed a click on **Ask Cloud AI**, which is gone.
+
+### Not included
+
+- Results from the real Groq service, until the owner runs `npm run test:groq`.
+
 ## [0.3.0] — Phase 3: Hybrid intelligence
 
 ### Added
