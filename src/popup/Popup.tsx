@@ -37,7 +37,7 @@ export function Popup() {
 
       <p className="text-[11px] leading-relaxed text-slate-400">
         While a session is active, QuizPilot reads the visible question and options on this tab.
-        Open the side panel to see them. Answer suggestions are not available yet.
+        Open the side panel to see them with a suggested answer.
       </p>
     </main>
   );

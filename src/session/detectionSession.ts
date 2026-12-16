@@ -10,6 +10,7 @@ import {
   type QuestionSource,
 } from '../detection/detectionTypes';
 import type { DetectorEvent } from '../detection/questionDetector';
+import { parseAnswer, type Answer } from '../intelligence/answer';
 
 /** What the side panel shows. Kept in session storage, cleared on stop. */
 export interface DetectionSnapshot {
@@ -19,6 +20,8 @@ export interface DetectionSnapshot {
   readonly source: QuestionSource | null;
   readonly reason: InvalidReason | null;
   readonly current: ExtractedQuestion | null;
+  /** The local answer to `current`. Replaced together with it, never separately. */
+  readonly answer: Answer | null;
   /** Complete questions, newest first, including the current one. */
   readonly history: readonly ExtractedQuestion[];
   /** Increases with every change, so views can ignore stale copies. */
@@ -41,6 +44,7 @@ export const INITIAL_DETECTION: DetectionSnapshot = Object.freeze({
   source: null,
   reason: null,
   current: null,
+  answer: null,
   history: [],
   revision: 0,
 });
@@ -54,6 +58,8 @@ export function parseDetectionSnapshot(value: unknown): DetectionSnapshot | null
   if (v.reason !== null && !isInvalidReason(v.reason)) return null;
   const current = v.current === null ? null : parseQuestion(v.current);
   if (v.current !== null && !current) return null;
+  const answer = v.answer === null ? null : parseAnswer(v.answer);
+  if (v.answer !== null && (!answer || answer.questionHash !== current?.questionHash)) return null;
   if (!Array.isArray(v.history) || v.history.length > LIMITS.maxHistory) return null;
   const history = v.history.map(parseQuestion).filter((q) => q !== null);
   if (history.length !== v.history.length) return null;
@@ -63,6 +69,7 @@ export function parseDetectionSnapshot(value: unknown): DetectionSnapshot | null
     source: v.source,
     reason: v.reason,
     current,
+    answer,
     history,
     revision: v.revision as number,
   };
@@ -73,17 +80,29 @@ export interface DetectionStore {
   save(snapshot: DetectionSnapshot): Promise<void>;
 }
 
-/** Holds the current question and a short history for one session. */
+/** Answers complete questions. Must be quick: it runs before the question is shown. */
+export interface Answerer {
+  answer(question: ExtractedQuestion): Answer;
+  clear(): void;
+}
+
+/** Holds the current question, its answer and a short history for one session. */
 export class DetectionSession {
   readonly #store: DetectionStore;
   readonly #listeners = new Set<(snapshot: DetectionSnapshot) => void>();
   readonly #onSaveError: (err: unknown) => void;
+  readonly #answerer: Answerer | null;
   #snapshot = INITIAL_DETECTION;
   #saving: Promise<void> = Promise.resolve();
 
-  constructor(store: DetectionStore, onSaveError: (err: unknown) => void = () => undefined) {
+  constructor(
+    store: DetectionStore,
+    onSaveError: (err: unknown) => void = () => undefined,
+    answerer: Answerer | null = null,
+  ) {
     this.#store = store;
     this.#onSaveError = onSaveError;
+    this.#answerer = answerer;
   }
 
   get snapshot(): DetectionSnapshot {
@@ -121,12 +140,14 @@ export class DetectionSession {
         return this.#commit({ state: 'ERROR', current: null });
       default: {
         const { question } = event;
+        const isComplete = event.type !== 'QUESTION_DETECTED';
         const others = this.#snapshot.history.filter((q) => q.questionId !== question.questionId);
         return this.#commit({
           state: question.detectionStatus,
           current: question,
+          answer: isComplete ? (this.#answerer?.answer(question) ?? null) : null,
           // Incomplete questions are not history yet.
-          ...(event.type !== 'QUESTION_DETECTED' && {
+          ...(isComplete && {
             history: [question, ...others].slice(0, LIMITS.maxHistory),
           }),
         });
@@ -151,12 +172,20 @@ export class DetectionSession {
 
   /** Forgets all question content. */
   reset(): Promise<void> {
+    this.#answerer?.clear();
     return this.#commit({ ...INITIAL_DETECTION });
   }
 
   #commit(patch: Partial<DetectionSnapshot>): Promise<void> {
     const revision = this.#snapshot.revision + 1;
-    const snapshot = Object.freeze({ ...this.#snapshot, reason: null, ...patch, revision });
+    const isCleared = patch.current === null;
+    const snapshot = Object.freeze({
+      ...this.#snapshot,
+      reason: null,
+      ...patch,
+      ...(isCleared && { answer: null }),
+      revision,
+    });
     this.#snapshot = snapshot;
     for (const listener of this.#listeners) listener(snapshot);
     this.#saving = this.#saving.then(() =>

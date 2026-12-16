@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { createMonitoring } from '../../src/background/monitoring';
 import { createMessageRouter } from '../../src/background/messageRouter';
 import type { ConnectResult, PageConnector } from '../../src/background/pageConnector';
+import { AnswerEngine } from '../../src/intelligence/engine';
 import { DetectionSession } from '../../src/session/detectionSession';
 import { SessionController } from '../../src/session/sessionController';
 import type { SessionSnapshot } from '../../src/session/sessionTypes';
@@ -22,10 +23,11 @@ export function installFakeBackground(
     store: { load: async () => saved, save: async (s) => void (saved = s) },
     logger,
   });
-  const detection = new DetectionSession({
-    load: async () => undefined,
-    save: async () => undefined,
-  });
+  const detection = new DetectionSession(
+    { load: async () => undefined, save: async () => undefined },
+    undefined,
+    new AnswerEngine(),
+  );
   const connector = {
     connect: vi.fn<PageConnector['connect']>(async () => connectResult),
     startDetection: vi.fn<PageConnector['startDetection']>(async () => true),

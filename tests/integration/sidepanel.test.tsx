@@ -111,7 +111,7 @@ describe('Side panel — detected questions', () => {
       'CA chip',
     ]);
     expect(screen.getByText('12.3 ms')).toBeInTheDocument();
-    expect(screen.queryByText(/confidence|correct answer/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/correct answer/i)).not.toBeInTheDocument();
   });
 
   it('shows page text as text, never as markup', async () => {

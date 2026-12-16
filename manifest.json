@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "QuizPilot AI",
-  "version": "0.2.0",
-  "description": "AI/ML MCQ practice assistant. Detects questions and options on supported practice pages while you run a session.",
+  "version": "0.3.0",
+  "description": "AI/ML MCQ practice assistant. Reads questions on supported practice pages while you run a session and explains suggested answers.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
@@ -26,7 +26,8 @@
     "default_path": "sidepanel/index.html"
   },
   "permissions": ["storage", "sidePanel", "activeTab", "scripting"],
+  "optional_host_permissions": ["https://api.groq.com/*"],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://api.groq.com"
   }
 }

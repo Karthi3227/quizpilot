@@ -33,18 +33,19 @@ describe('manifest.json', () => {
     ]);
     for (const key of [
       'host_permissions',
-      'optional_host_permissions',
+      'optional_permissions',
       'content_scripts',
       'externally_connectable',
     ]) {
       expect(manifest).not.toHaveProperty(key);
     }
+    expect(manifest.optional_host_permissions).toEqual(['https://api.groq.com/*']);
     expect(JSON.stringify(manifest)).not.toContain('<all_urls>');
   });
 
   it('keeps a strict extension-page CSP', () => {
     expect(manifest.content_security_policy.extension_pages).toBe(
-      "script-src 'self'; object-src 'self'",
+      "script-src 'self'; object-src 'self'; connect-src 'self' https://api.groq.com",
     );
   });
 

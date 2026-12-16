@@ -6,9 +6,10 @@ import { SectionHeader } from '../components/SectionHeader';
 import { SessionCard } from '../components/SessionCard';
 import { SessionControls } from '../components/SessionControls';
 import { useActivityLog } from '../hooks/useActivityLog';
+import { useCloudAi } from '../hooks/useCloudAi';
 import { useDuration } from '../hooks/useDuration';
 import { useSession } from '../hooks/useSession';
-import { INITIAL_SNAPSHOT } from '../session/sessionTypes';
+import { INITIAL_SNAPSHOT, isSessionRunning } from '../session/sessionTypes';
 import { formatTime } from '../utils/formatTime';
 import { QuestionSection } from './QuestionSection';
 import { SettingsPanel } from './SettingsPanel';
@@ -30,6 +31,7 @@ export function SidePanel() {
   const snapshot = session.snapshot ?? INITIAL_SNAPSHOT;
   const durationMs = useDuration(session.snapshot);
   const activity = useActivityLog(session.snapshot);
+  const cloud = useCloudAi(isSessionRunning(snapshot.state));
   const [showSettings, setShowSettings] = useState(false);
 
   const errorMessage =
@@ -50,13 +52,13 @@ export function SidePanel() {
         </button>
       </AppHeader>
 
-      {showSettings && <SettingsPanel />}
+      {showSettings && <SettingsPanel cloud={cloud} />}
 
       <SessionCard snapshot={snapshot} durationMs={durationMs} />
       {errorMessage && <ErrorBanner message={errorMessage} />}
       <SessionControls session={session} />
 
-      <QuestionSection session={snapshot} />
+      <QuestionSection session={snapshot} cloud={cloud} />
 
       <section aria-labelledby="activity-heading">
         <SectionHeader title="Activity" id="activity-heading" />
@@ -87,8 +89,8 @@ export function SidePanel() {
 
       <p className="text-[11px] leading-relaxed text-slate-400">
         QuizPilot reads only the visible question and options on the session tab, and only while a
-        session is active. Stopping clears them. Nothing is sent anywhere, and answers are never
-        suggested or selected.
+        session is active. Stopping clears them. Suggestions can be wrong, so check them yourself.
+        QuizPilot never selects or submits an answer.
       </p>
     </main>
   );

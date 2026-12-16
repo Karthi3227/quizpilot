@@ -62,6 +62,11 @@ export function installChromeMock() {
     },
     windows: { getCurrent: vi.fn(async () => ({ id: 3 })) },
     scripting: { executeScript: vi.fn(async () => []) },
+    permissions: {
+      contains: vi.fn(async () => false),
+      request: vi.fn(async () => true),
+      remove: vi.fn(async () => true),
+    },
     sidePanel: { open: vi.fn(async () => undefined) },
   };
   vi.stubGlobal('chrome', mock);

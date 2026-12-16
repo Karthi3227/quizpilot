@@ -4,6 +4,9 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { SectionHeader } from '../components/SectionHeader';
 import { useDetection } from '../hooks/useDetection';
 import { isSessionRunning, type SessionSnapshot } from '../session/sessionTypes';
+import type { CloudAi } from '../hooks/useCloudAi';
+import { AnswerCard } from './components/AnswerCard';
+import { AskCloud } from './components/CloudSection';
 import { DetectionStatus } from './components/DetectionStatus';
 import { QuestionDisplay } from './components/QuestionDisplay';
 import { QuestionHistory } from './components/QuestionHistory';
@@ -24,7 +27,7 @@ function ClearButton({ label, onClick }: { label: string; onClick: () => void })
   );
 }
 
-export function QuestionSection({ session }: { session: SessionSnapshot }) {
+export function QuestionSection({ session, cloud }: { session: SessionSnapshot; cloud: CloudAi }) {
   const { detection, error, clearCurrent, clearHistory } = useDetection();
   const running = isSessionRunning(session.state);
   // The worker clears this data on stop; never show leftovers meanwhile.
@@ -55,6 +58,12 @@ export function QuestionSection({ session }: { session: SessionSnapshot }) {
         )}
         {error && <ErrorBanner message={error} />}
         {current && <QuestionDisplay question={current} />}
+        {current && detection.answer && (
+          <>
+            <AnswerCard answer={detection.answer} />
+            <AskCloud cloud={cloud} question={current} />
+          </>
+        )}
       </section>
 
       {earlier.length > 0 && (

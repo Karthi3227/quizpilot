@@ -1,5 +1,5 @@
 import type { ExtractedQuestion } from '../detection/detectionTypes';
-import type { Answer, AnswerMethod, Evidence } from './answer';
+import type { Answer, AnswerMethod, AnswerStatus, Evidence } from './answer';
 import { calibrationFor, type Strength } from './calibration';
 import type { Concept } from './knowledge';
 import { KnowledgeIndex } from './retrieval';
@@ -7,7 +7,7 @@ import { checkCategory, expandAbbreviation, isCombined, isNegated } from './rule
 import { solveNumerically } from './solvers';
 
 export interface Reasoned {
-  readonly status: 'SUGGESTED' | 'UNCERTAIN' | 'UNRESOLVED';
+  readonly status: AnswerStatus;
   readonly index: number | null;
   readonly explanation: string;
   readonly method: AnswerMethod | null;
@@ -197,7 +197,12 @@ export class AnswerEngine {
     const options = question.options.map((o) => o.optionText);
     let result = this.#cache.get(question.questionHash);
     if (!result) {
-      result = reason(question.questionText, options);
+      try {
+        result = reason(question.questionText, options);
+      } catch {
+        // A fault in the reasoning must not stop question detection.
+        result = { ...unresolved('This question could not be processed.'), status: 'ERROR' };
+      }
       this.#cache.set(question.questionHash, result);
       const oldest = this.#cache.keys().next().value;
       if (this.#cache.size > MAX_CACHED && oldest !== undefined) this.#cache.delete(oldest);

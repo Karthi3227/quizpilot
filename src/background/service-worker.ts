@@ -5,6 +5,7 @@
  * listeners are registered synchronously at top level and all state lives in
  * chrome.storage.session (restored by controller.init()).
  */
+import { AnswerEngine } from '../intelligence/engine';
 import { DetectionSession, type DetectionSnapshot } from '../session/detectionSession';
 import { SessionController } from '../session/sessionController';
 import { createChromeSessionStore } from '../session/sessionStorage';
@@ -21,6 +22,7 @@ const controller = new SessionController({ store: createChromeSessionStore(), lo
 const detection = new DetectionSession(
   createChromeSessionStore<DetectionSnapshot>(DETECTION_STORAGE_KEY),
   (err) => log.error('failed to persist detection state', err),
+  new AnswerEngine(),
 );
 const connector = createChromePageConnector();
 // Question data first: restoring the session may need to clear it.

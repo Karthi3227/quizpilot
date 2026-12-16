@@ -9,7 +9,10 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(rootDir, process.argv[2] ?? 'dist');
 
 const ALLOWED_PERMISSIONS = new Set(['storage', 'sidePanel', 'activeTab', 'scripting']);
-const FORBIDDEN_KEYS = ['host_permissions', 'optional_host_permissions', 'content_scripts'];
+const FORBIDDEN_KEYS = ['host_permissions', 'optional_permissions', 'content_scripts'];
+// Asked for only when the user turns cloud AI on.
+const OPTIONAL_HOSTS = ['https://api.groq.com/*'];
+const CSP = "script-src 'self'; object-src 'self'; connect-src 'self' https://api.groq.com";
 const CONTENT_SCRIPT = 'content/content.js';
 
 const errors = [];
@@ -48,8 +51,12 @@ for (const key of FORBIDDEN_KEYS) {
 }
 if (JSON.stringify(manifest).includes('<all_urls>')) fail('"<all_urls>" must not appear');
 
+if (JSON.stringify(manifest.optional_host_permissions) !== JSON.stringify(OPTIONAL_HOSTS)) {
+  fail(`optional_host_permissions must be exactly ${OPTIONAL_HOSTS.join(', ')}`);
+}
+
 const csp = manifest.content_security_policy?.extension_pages ?? '';
-if (/unsafe-eval|unsafe-inline|https?:/.test(csp)) fail(`unsafe CSP: ${csp}`);
+if (csp !== CSP) fail(`unexpected CSP: ${csp}`);
 
 if (manifest.background?.type !== 'module') fail('background.type must be "module"');
 
