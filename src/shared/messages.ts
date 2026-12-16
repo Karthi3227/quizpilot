@@ -182,7 +182,7 @@ function isPageDetectionEvent(v: unknown): v is PageDetectionEvent {
     case 'DETECTION_STATUS_CHANGED':
       return (
         size === 3 &&
-        ((v.state === 'OBSERVING' && isQuestionSource(v.source)) ||
+        (((v.state === 'OBSERVING' || v.state === 'QUESTION_OPEN') && isQuestionSource(v.source)) ||
           (v.state === 'IDLE' && v.source === null))
       );
     default:

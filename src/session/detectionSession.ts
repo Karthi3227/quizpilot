@@ -33,7 +33,7 @@ export type PageDetectionEvent =
   | Exclude<DetectorEvent, { type: 'DETECTION_STATUS_CHANGED' }>
   | {
       readonly type: 'DETECTION_STATUS_CHANGED';
-      readonly state: 'IDLE' | 'OBSERVING';
+      readonly state: 'IDLE' | 'OBSERVING' | 'QUESTION_OPEN';
       /** null means no adapter supports this page. */
       readonly source: QuestionSource | null;
     };

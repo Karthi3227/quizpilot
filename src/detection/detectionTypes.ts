@@ -3,6 +3,8 @@
 export const DETECTION_STATES = [
   'IDLE',
   'OBSERVING',
+  /** A timed question is open. Its content stays in the page until it closes. */
+  'QUESTION_OPEN',
   'QUESTION_DETECTED',
   'WAITING_FOR_OPTIONS',
   'QUESTION_READY',
@@ -14,7 +16,7 @@ export const DETECTION_STATES = [
 export type DetectionState = (typeof DETECTION_STATES)[number];
 
 /** Only adapters that have been tested against their real page belong here. */
-export const QUESTION_SOURCES = ['simulator'] as const;
+export const QUESTION_SOURCES = ['simulator', 'mentimeter'] as const;
 export type QuestionSource = (typeof QUESTION_SOURCES)[number];
 
 export const INVALID_REASONS = [
@@ -71,10 +73,12 @@ export interface RawExtraction {
 /** The complete detection lifecycle. Anything not listed is rejected. */
 export const DETECTION_TRANSITIONS: Readonly<Record<DetectionState, readonly DetectionState[]>> = {
   IDLE: ['OBSERVING', 'STOPPED', 'ERROR'],
-  OBSERVING: ['QUESTION_DETECTED', 'QUESTION_INVALID', 'STOPPED', 'ERROR'],
+  OBSERVING: ['QUESTION_OPEN', 'QUESTION_DETECTED', 'QUESTION_INVALID', 'STOPPED', 'ERROR'],
+  QUESTION_OPEN: ['OBSERVING', 'QUESTION_DETECTED', 'QUESTION_INVALID', 'STOPPED', 'ERROR'],
   QUESTION_DETECTED: ['WAITING_FOR_OPTIONS', 'QUESTION_READY', 'STOPPED', 'ERROR'],
   WAITING_FOR_OPTIONS: [
     'OBSERVING',
+    'QUESTION_OPEN',
     'QUESTION_DETECTED',
     'QUESTION_READY',
     'QUESTION_INVALID',
@@ -83,6 +87,7 @@ export const DETECTION_TRANSITIONS: Readonly<Record<DetectionState, readonly Det
   ],
   QUESTION_READY: [
     'OBSERVING',
+    'QUESTION_OPEN',
     'QUESTION_DETECTED',
     'WAITING_FOR_OPTIONS',
     'QUESTION_UPDATED',
@@ -92,6 +97,7 @@ export const DETECTION_TRANSITIONS: Readonly<Record<DetectionState, readonly Det
   ],
   QUESTION_UPDATED: [
     'OBSERVING',
+    'QUESTION_OPEN',
     'QUESTION_DETECTED',
     'WAITING_FOR_OPTIONS',
     'QUESTION_UPDATED',
@@ -101,6 +107,7 @@ export const DETECTION_TRANSITIONS: Readonly<Record<DetectionState, readonly Det
   ],
   QUESTION_INVALID: [
     'OBSERVING',
+    'QUESTION_OPEN',
     'QUESTION_DETECTED',
     'WAITING_FOR_OPTIONS',
     'QUESTION_READY',
@@ -109,7 +116,7 @@ export const DETECTION_TRANSITIONS: Readonly<Record<DetectionState, readonly Det
     'ERROR',
   ],
   STOPPED: ['OBSERVING'],
-  ERROR: ['OBSERVING', 'QUESTION_DETECTED', 'QUESTION_INVALID', 'STOPPED'],
+  ERROR: ['OBSERVING', 'QUESTION_OPEN', 'QUESTION_DETECTED', 'QUESTION_INVALID', 'STOPPED'],
 };
 
 export function canDetectionTransition(from: DetectionState, to: DetectionState): boolean {

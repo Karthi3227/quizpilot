@@ -6,7 +6,7 @@ export function ExtractionMetadata({ question }: { question: ExtractedQuestion }
     ['Options', String(question.optionCount)],
     ['Detected', formatTime(question.detectedAt)],
     ['Extraction', `${question.extractionLatencyMs.toFixed(1)} ms`],
-    ['Source', question.source === 'simulator' ? 'Local simulator' : question.source],
+    ['Source', question.source === 'simulator' ? 'Local simulator' : 'Mentimeter'],
   ];
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-navy-600 pt-3 text-xs">

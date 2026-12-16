@@ -1,6 +1,6 @@
 {
   "name": "quizpilot-ai",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Continuous AI/ML MCQ Practice Assistant built with Chrome Extension Manifest V3 and Hybrid AI.",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "validate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run validate:manifest",
     "simulator": "vite --config vite.simulator.config.ts",
-    "test:e2e": "npm run build && node tests/e2e/run.mjs && node tests/e2e/answers.mjs",
+    "test:e2e": "npm run build && node tests/e2e/run.mjs && node tests/e2e/answers.mjs && node tests/e2e/mentimeter.mjs",
     "benchmark": "npm run build && node tests/benchmarks/run.mjs",
     "benchmark:answers": "node tests/benchmarks/intelligence.mjs",
     "benchmark:fallback": "npm run build && node tests/benchmarks/fallback.mjs",

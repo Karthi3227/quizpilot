@@ -1,4 +1,4 @@
-import type { ExtractedQuestion } from '../detection/detectionTypes';
+import type { ExtractedQuestion, RawExtraction } from '../detection/detectionTypes';
 import { DetectionMetrics } from '../detection/metrics';
 import { QuestionDetector, type DetectorEvent } from '../detection/questionDetector';
 import type { QuizAdapter } from './adapters/baseAdapter';
@@ -11,6 +11,9 @@ export interface DetectionRunnerOptions {
   doc?: Document;
 }
 
+/** How long options must be gone, so a brief re-render does not count as closing. */
+export const CLOSE_SETTLE_MS = 500;
+
 /** One monitoring run on one page: observer → adapter → detector. */
 export class DetectionRunner {
   readonly metrics = new DetectionMetrics();
@@ -20,6 +23,9 @@ export class DetectionRunner {
   readonly #observer: PageObserver;
   #signature: string | null = null;
   #stopped = false;
+  /** The open timed question. It never leaves the page before it closes. */
+  #held: RawExtraction | null = null;
+  #closing: ReturnType<typeof setTimeout> | undefined;
 
   constructor({ adapter, emit, known = [], doc = document }: DetectionRunnerOptions) {
     this.#adapter = adapter;
@@ -41,6 +47,8 @@ export class DetectionRunner {
 
   stop(): void {
     this.#stopped = true;
+    clearTimeout(this.#closing);
+    this.#held = null;
     this.#observer.stop();
     this.#detector.stop();
   }
@@ -52,6 +60,7 @@ export class DetectionRunner {
     metrics.record('mutationDetection', startedAt - changedAt);
     try {
       const container = this.#adapter.findQuestionContainer(this.#doc);
+      if (this.#adapter.isTimed) return this.#scanTimed(container);
       if (!container) {
         this.#signature = null;
         this.#detector.process(null);
@@ -62,7 +71,6 @@ export class DetectionRunner {
       const options = this.#adapter.extractOptions(container);
       const optionsAt = performance.now();
       const raw = { questionText, options, hasTextInput: this.#adapter.hasTextInput(container) };
-
       const signature = this.#adapter.getQuestionSignature(raw);
       if (signature === this.#signature) {
         metrics.duplicates++;
@@ -76,5 +84,29 @@ export class DetectionRunner {
       this.#signature = null;
       this.#detector.fail();
     }
+  }
+
+  /** Keeps a closed question reported until the next one opens. */
+  #scanTimed(container: Element | null): void {
+    const options = container ? this.#adapter.extractOptions(container) : [];
+    if (!container || options.length === 0) {
+      if (this.#held) this.#closing ??= setTimeout(() => this.#release(), CLOSE_SETTLE_MS);
+      return;
+    }
+    clearTimeout(this.#closing);
+    this.#closing = undefined;
+    const questionText = this.#adapter.extractQuestionText(container);
+    const held = this.#held;
+    // Options may leave one by one while closing: keep the complete set.
+    if (held?.questionText === questionText && held.options.length > options.length) return;
+    this.#held = { questionText, options, hasTextInput: this.#adapter.hasTextInput(container) };
+    this.#detector.hold();
+  }
+
+  #release(): void {
+    const raw = this.#held;
+    this.#closing = undefined;
+    this.#held = null;
+    if (raw && !this.#stopped) this.#detector.process(raw);
   }
 }

@@ -19,7 +19,10 @@ export type DetectorEvent =
     }
   | { readonly type: 'QUESTION_INVALID'; readonly reason: InvalidReason }
   | { readonly type: 'DETECTION_ERROR' }
-  | { readonly type: 'DETECTION_STATUS_CHANGED'; readonly state: 'OBSERVING' };
+  | {
+      readonly type: 'DETECTION_STATUS_CHANGED';
+      readonly state: 'OBSERVING' | 'QUESTION_OPEN';
+    };
 
 export interface QuestionDetectorOptions {
   source: QuestionSource;
@@ -84,6 +87,14 @@ export class QuestionDetector {
     this.#forget();
     this.#options.metrics.failed++;
     this.#options.emit({ type: 'DETECTION_ERROR' });
+  }
+
+  /** A timed question is open. Reports only that, not the question. */
+  hold(): void {
+    this.#cancelTimer();
+    if (this.#state === 'QUESTION_OPEN' || !this.#to('QUESTION_OPEN')) return;
+    this.#forget();
+    this.#options.emit({ type: 'DETECTION_STATUS_CHANGED', state: 'QUESTION_OPEN' });
   }
 
   /** @param changedAt perf() time of the page change that led to this extraction. */

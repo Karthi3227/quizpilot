@@ -7,6 +7,8 @@ import { isVisible, visibleText } from '../domExtractor';
  */
 export interface QuizAdapter {
   readonly source: QuestionSource;
+  /** Questions are scored by speed: report each one only after its options close. */
+  readonly isTimed: boolean;
   isSupportedPage(doc: Document): boolean;
   findQuestionContainer(doc: Document): Element | null;
   extractQuestionText(container: Element): string;
@@ -25,6 +27,7 @@ export interface AdapterSelectors {
 /** Shared behaviour for pages that can be described with three selectors. */
 export abstract class SelectorAdapter implements QuizAdapter {
   abstract readonly source: QuestionSource;
+  readonly isTimed: boolean = false;
   protected abstract readonly selectors: AdapterSelectors;
   abstract isSupportedPage(doc: Document): boolean;
 

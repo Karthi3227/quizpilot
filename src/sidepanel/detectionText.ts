@@ -12,6 +12,11 @@ const STATE_TEXT: Readonly<Record<DetectionState, readonly [string, Tone, string
     'busy',
     'No question detected yet. QuizPilot is monitoring the authorized practice session.',
   ],
+  QUESTION_OPEN: [
+    'Timed question open',
+    'busy',
+    'Choose your own answer on the page. The suggestion appears when the options close.',
+  ],
   QUESTION_DETECTED: [
     'Question detected',
     'busy',
