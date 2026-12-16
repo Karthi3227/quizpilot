@@ -2,7 +2,7 @@
 
 ## Phase 3 — Hybrid Intelligence Engine
 
-**Overall:** local answers complete. The cloud option is built, but tested only with a fake server. On `develop`, not merged to `main`.
+**Overall:** local answers complete. The cloud option is built, but tested only with a fake server. Merged to `main`.
 
 | Milestone                                     | Status                                                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
