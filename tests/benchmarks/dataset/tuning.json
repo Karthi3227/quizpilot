@@ -1,0 +1,790 @@
+[
+  {
+    "id": "354440d4",
+    "question": "A hiring model favours one gender because its training data was unbalanced. What is this an example of?",
+    "options": ["Tokenization", "Data augmentation", "Underfitting", "Algorithmic bias"],
+    "answer": "Algorithmic bias",
+    "explanation": "Unrepresentative data produced unfair results.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Algorithmic_bias"
+  },
+  {
+    "id": "60ac0f5d",
+    "question": "What is the purpose of alpha-beta pruning?",
+    "options": [
+      "To update neural network weights",
+      "To remove noise from training data",
+      "To increase the depth of a decision tree",
+      "To reduce the number of nodes evaluated by minimax"
+    ],
+    "answer": "To reduce the number of nodes evaluated by minimax",
+    "explanation": "It skips branches that cannot change the result.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Alpha-beta_pruning"
+  },
+  {
+    "id": "92fa8e3b",
+    "question": "Which data structure does breadth-first search use to keep track of nodes to visit?",
+    "options": ["Stack", "Heap", "Hash table", "Queue"],
+    "answer": "Queue",
+    "explanation": "BFS visits nodes in first-in, first-out order.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Breadth-first_search"
+  },
+  {
+    "id": "9d839704",
+    "question": "What is the main goal of explainable AI?",
+    "options": [
+      "To make models train faster",
+      "To reduce the size of datasets",
+      "To remove the need for testing",
+      "To make model decisions understandable to humans"
+    ],
+    "answer": "To make model decisions understandable to humans",
+    "explanation": "XAI aims at understandable decisions.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Explainable_artificial_intelligence"
+  },
+  {
+    "id": "a3f9b1d2",
+    "question": "Which search strategy follows one branch as deep as possible before backtracking?",
+    "options": ["Depth-first search", "Breadth-first search", "A* search", "Uniform-cost search"],
+    "answer": "Depth-first search",
+    "explanation": "DFS goes deep first.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Depth-first_search"
+  },
+  {
+    "id": "e47ae971",
+    "question": "Which statement best describes the relationship between AI, machine learning and deep learning?",
+    "options": [
+      "Deep learning is a subset of machine learning, which is a subset of AI",
+      "Deep learning is broader than AI",
+      "AI is a subset of deep learning",
+      "Machine learning and AI are unrelated fields"
+    ],
+    "answer": "Deep learning is a subset of machine learning, which is a subset of AI",
+    "explanation": "Machine learning is one approach to AI, and deep learning is one approach to machine learning.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Artificial_intelligence"
+  },
+  {
+    "id": "f42dd496",
+    "question": "A heuristic is called admissible when it",
+    "options": [
+      "ignores the goal state",
+      "is always equal to zero",
+      "never overestimates the true cost to the goal",
+      "always overestimates the cost to the goal"
+    ],
+    "answer": "never overestimates the true cost to the goal",
+    "explanation": "Admissible heuristics are optimistic.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Admissible_heuristic"
+  },
+  {
+    "id": "272aa256",
+    "question": "A model has a precision of 0.9 and a recall of 0.6. What is its F1-score?",
+    "options": ["0.75", "0.54", "0.80", "0.72"],
+    "answer": "0.72",
+    "explanation": "2 × 0.9 × 0.6 / 1.5 = 0.72.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "52105e36",
+    "question": "A classifier has TP = 45, FP = 15, FN = 5 and TN = 35. What is its precision?",
+    "options": ["0.70", "0.90", "0.75", "0.80"],
+    "answer": "0.75",
+    "explanation": "45 / (45 + 15) = 0.75.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "6c16523b",
+    "question": "An online shop groups customers by buying behaviour without predefined categories. Which technique fits best?",
+    "options": ["Reinforcement learning", "Regression", "Clustering", "Classification"],
+    "answer": "Clustering",
+    "explanation": "Grouping without labels is clustering.",
+    "subject": "Machine Learning",
+    "topic": "Learning types",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "8c249ed7",
+    "question": "A model has 99% accuracy on training data but only 60% on test data. What is the most likely problem?",
+    "options": ["Perfect generalization", "Low variance", "Overfitting", "Underfitting"],
+    "answer": "Overfitting",
+    "explanation": "A large gap between training and test performance indicates overfitting.",
+    "subject": "Machine Learning",
+    "topic": "Model fitting",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "8da85442",
+    "question": "Out of 250 predictions, a model made 20 mistakes. What is its error rate?",
+    "options": ["8%", "12.5%", "92%", "20%"],
+    "answer": "8%",
+    "explanation": "20 / 250 = 0.08.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "aa631f1f",
+    "question": "In a cancer screening test, missing a sick patient is very costly. Which metric should be maximized?",
+    "options": ["Precision", "Specificity", "Recall", "R-squared"],
+    "answer": "Recall",
+    "explanation": "Recall falls when positives are missed.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "e0c9b0d0",
+    "question": "TP = 70, TN = 110, FP = 12 and FN = 8. What is the accuracy of the classifier?",
+    "options": ["90%", "85%", "95%", "70%"],
+    "answer": "90%",
+    "explanation": "180 / 200 = 0.90.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "0623c92c",
+    "question": "What are the gates of an LSTM cell mainly used for?",
+    "options": [
+      "Controlling what information is kept, added or output",
+      "Converting text to lower case",
+      "Increasing the image resolution",
+      "Choosing the batch size"
+    ],
+    "answer": "Controlling what information is kept, added or output",
+    "explanation": "Input, forget and output gates regulate the cell state.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "093925b8",
+    "question": "What may happen if the learning rate is set too high?",
+    "options": [
+      "The model stops using weights",
+      "Training always becomes more accurate",
+      "The dataset becomes larger",
+      "Training may overshoot the minimum and diverge"
+    ],
+    "answer": "Training may overshoot the minimum and diverge",
+    "explanation": "Large steps can jump over the minimum.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "13480041",
+    "question": "Which activation function is normally used in the output layer for multi-class classification?",
+    "options": ["ReLU", "Softmax", "Linear", "Tanh"],
+    "answer": "Softmax",
+    "explanation": "Softmax gives probabilities that sum to 1.",
+    "subject": "Deep Learning",
+    "topic": "Activations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "3c785045",
+    "question": "Which network learns to compress its input and then reconstruct it?",
+    "options": ["Decision tree", "Autoencoder", "Softmax regression", "Perceptron"],
+    "answer": "Autoencoder",
+    "explanation": "The encoder compresses and the decoder rebuilds.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Autoencoder"
+  },
+  {
+    "id": "5fc47892",
+    "question": "A weight is 2.0, the gradient is 0.5 and the learning rate is 0.1. What is the weight after one step of gradient descent?",
+    "options": ["1.95", "2.05", "1.5", "1.9"],
+    "answer": "1.95",
+    "explanation": "2.0 − 0.1 × 0.5 = 1.95.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "a2682f38",
+    "question": "Which neural network is designed to handle sequential data such as time series?",
+    "options": [
+      "Recurrent neural network",
+      "Convolutional neural network",
+      "Perceptron",
+      "Autoencoder"
+    ],
+    "answer": "Recurrent neural network",
+    "explanation": "RNNs keep a hidden state across steps.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "ecfd316a",
+    "question": "Which technique randomly deactivates neurons during training?",
+    "options": ["Pooling", "Padding", "Dropout", "Stemming"],
+    "answer": "Dropout",
+    "explanation": "Dropout ignores random units in each step.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "1199f7ab",
+    "question": "Which NLP task labels words as nouns, verbs and adjectives?",
+    "options": ["Summarization", "Stemming", "Named entity recognition", "Part-of-speech tagging"],
+    "answer": "Part-of-speech tagging",
+    "explanation": "POS tagging assigns grammatical categories.",
+    "subject": "NLP",
+    "topic": "Tasks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Part-of-speech_tagging"
+  },
+  {
+    "id": "1e702cdb",
+    "question": "A word that appears in almost every document of a collection will have",
+    "options": [
+      "a negative term frequency",
+      "a low IDF value",
+      "a high IDF value",
+      "an undefined meaning"
+    ],
+    "answer": "a low IDF value",
+    "explanation": "IDF falls as more documents contain the word.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Tf-idf"
+  },
+  {
+    "id": "209f7af2",
+    "question": "What does TF-IDF stand for?",
+    "options": [
+      "Text Format-Internal Data File",
+      "Token Frequency-Indexed Document Form",
+      "Term Filter-Input Data Function",
+      "Term Frequency-Inverse Document Frequency"
+    ],
+    "answer": "Term Frequency-Inverse Document Frequency",
+    "explanation": "That is the expansion.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Tf-idf"
+  },
+  {
+    "id": "385879c3",
+    "question": "What is a key property of word embeddings?",
+    "options": [
+      "Words with similar meanings have similar vectors",
+      "They can represent only nouns",
+      "Every word has a vector of length one",
+      "They keep only the word count"
+    ],
+    "answer": "Words with similar meanings have similar vectors",
+    "explanation": "Similar words lie close together.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "3d2e3848",
+    "question": "How does stemming differ from lemmatization?",
+    "options": [
+      "Stemming always returns dictionary words",
+      "Stemming needs labelled images",
+      "Stemming cuts word endings and may produce non-words",
+      "Stemming translates words"
+    ],
+    "answer": "Stemming cuts word endings and may produce non-words",
+    "explanation": "Stemming uses crude rules, lemmatization uses a vocabulary.",
+    "subject": "NLP",
+    "topic": "Preprocessing",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Stemming"
+  },
+  {
+    "id": "99436412",
+    "question": "What is the cosine similarity of the vectors [1, 0] and [0, 1]?",
+    "options": ["1", "0", "0.5", "-1"],
+    "answer": "0",
+    "explanation": "The vectors are perpendicular, so the dot product is 0.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Cosine_similarity"
+  },
+  {
+    "id": "e2d1aaf7",
+    "question": "Which model reads context from both left and right using masked words?",
+    "options": ["BERT", "Word2Vec", "Naive Bayes", "GPT"],
+    "answer": "BERT",
+    "explanation": "BERT is bidirectional.",
+    "subject": "NLP",
+    "topic": "Language models",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/BERT_(language_model)"
+  },
+  {
+    "id": "3085bee9",
+    "question": "What is mainly stored in a vector database?",
+    "options": ["Source code files", "Video streams", "Embeddings", "Passwords"],
+    "answer": "Embeddings",
+    "explanation": "Vector databases index embeddings.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Vector_database"
+  },
+  {
+    "id": "35b47061",
+    "question": "Which architecture is the basis of most modern large language models?",
+    "options": [
+      "Decision tree",
+      "Convolutional neural network",
+      "Support vector machine",
+      "Transformer"
+    ],
+    "answer": "Transformer",
+    "explanation": "Modern LLMs are transformers.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "5d960682",
+    "question": "Which technique supplies an LLM with relevant documents before it answers?",
+    "options": [
+      "Max pooling",
+      "Retrieval-augmented generation",
+      "Quantization",
+      "Batch normalization"
+    ],
+    "answer": "Retrieval-augmented generation",
+    "explanation": "RAG adds retrieved documents to the prompt.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "643fc439",
+    "question": "Which type of model creates images by gradually removing noise?",
+    "options": ["Diffusion model", "Linear regression", "Decision tree", "GAN discriminator"],
+    "answer": "Diffusion model",
+    "explanation": "Diffusion models reverse a noising process.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Diffusion_model"
+  },
+  {
+    "id": "8ab7e8a3",
+    "question": "What is the effect of a low temperature setting on generated text?",
+    "options": [
+      "The model runs out of memory",
+      "The context window doubles",
+      "The output becomes more predictable",
+      "The output becomes more random"
+    ],
+    "answer": "The output becomes more predictable",
+    "explanation": "Low temperature makes output more deterministic.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "aa275d42",
+    "question": "What does LLM stand for?",
+    "options": [
+      "Large Language Model",
+      "Linear Logic Model",
+      "Long Learning Machine",
+      "Layered Language Memory"
+    ],
+    "answer": "Large Language Model",
+    "explanation": "LLM means large language model.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "b8a59717",
+    "question": "When an LLM confidently states something false, this is called",
+    "options": ["regularization", "overclocking", "tokenization", "hallucination"],
+    "answer": "hallucination",
+    "explanation": "Plausible but false output is a hallucination.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "1151cda4",
+    "question": "What is the median of 3, 9, 4, 12, 7 and 10?",
+    "options": ["8", "7", "7.5", "9"],
+    "answer": "8",
+    "explanation": "Sorted: 3, 4, 7, 9, 10, 12; (7 + 9) / 2 = 8.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Median"
+  },
+  {
+    "id": "5a49537e",
+    "question": "Which plot shows the distribution of one continuous variable using bins?",
+    "options": ["Line chart", "Histogram", "Scatter plot", "Pie chart"],
+    "answer": "Histogram",
+    "explanation": "Histograms count values per bin.",
+    "subject": "Data Science",
+    "topic": "Visualization",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Histogram"
+  },
+  {
+    "id": "6c143e5a",
+    "question": "Replacing missing values with the column average is called",
+    "options": ["sampling", "tokenization", "imputation", "normalization"],
+    "answer": "imputation",
+    "explanation": "Filling in missing values is imputation.",
+    "subject": "Data Science",
+    "topic": "Preparation",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Imputation_(statistics)"
+  },
+  {
+    "id": "951f4335",
+    "question": "Which technique converts a colour column (red, green, blue) into separate 0/1 columns?",
+    "options": ["Standardization", "Binning", "PCA", "One-hot encoding"],
+    "answer": "One-hot encoding",
+    "explanation": "One-hot encoding makes one binary column per category.",
+    "subject": "Data Science",
+    "topic": "Preparation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "bde3a19d",
+    "question": "Which chart is best for showing the relationship between two numeric variables?",
+    "options": ["Scatter plot", "Histogram", "Bar chart", "Pie chart"],
+    "answer": "Scatter plot",
+    "explanation": "Scatter plots show paired values.",
+    "subject": "Data Science",
+    "topic": "Visualization",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Scatter_plot"
+  },
+  {
+    "id": "df8a4b1e",
+    "question": "P(A) = 0.02, P(B|A) = 0.9 and P(B) = 0.06. What is P(A|B)?",
+    "options": ["0.018", "0.18", "0.45", "0.30"],
+    "answer": "0.30",
+    "explanation": "0.9 × 0.02 / 0.06 = 0.3.",
+    "subject": "Data Science",
+    "topic": "Probability",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Bayes'_theorem"
+  },
+  {
+    "id": "ec3b191c",
+    "question": "Which measure of central tendency is least affected by outliers?",
+    "options": ["Mean", "Range", "Median", "Variance"],
+    "answer": "Median",
+    "explanation": "The median depends only on the middle of the data.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Median"
+  },
+  {
+    "id": "037f5812",
+    "question": "How is instance segmentation different from semantic segmentation?",
+    "options": [
+      "It ignores pixels",
+      "It separates individual objects of the same class",
+      "It only works on text",
+      "It gives one label for the whole image"
+    ],
+    "answer": "It separates individual objects of the same class",
+    "explanation": "Instance segmentation distinguishes objects of the same class.",
+    "subject": "Computer Vision",
+    "topic": "Tasks",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Image_segmentation"
+  },
+  {
+    "id": "2671ef07",
+    "question": "What does a pooling layer do in a CNN?",
+    "options": [
+      "Increases the number of images",
+      "Labels the training data",
+      "Converts images to text",
+      "Reduces the spatial size of feature maps"
+    ],
+    "answer": "Reduces the spatial size of feature maps",
+    "explanation": "Pooling downsamples feature maps.",
+    "subject": "Computer Vision",
+    "topic": "CNN",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "59a07219",
+    "question": "Which task finds objects and draws bounding boxes around them?",
+    "options": [
+      "Image classification",
+      "Image compression",
+      "Object detection",
+      "Colour correction"
+    ],
+    "answer": "Object detection",
+    "explanation": "Detection gives class and location.",
+    "subject": "Computer Vision",
+    "topic": "Tasks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Object_detection"
+  },
+  {
+    "id": "cc7c00b0",
+    "question": "Why is zero padding used in convolutional layers?",
+    "options": [
+      "To convert images to grayscale",
+      "To preserve the spatial size and edge information",
+      "To delete the border of the image",
+      "To reduce the number of classes"
+    ],
+    "answer": "To preserve the spatial size and edge information",
+    "explanation": "Padding keeps border information.",
+    "subject": "Computer Vision",
+    "topic": "CNN",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+  },
+  {
+    "id": "d838273d",
+    "question": "How many colour channels does a standard RGB image have?",
+    "options": ["1", "3", "4", "2"],
+    "answer": "3",
+    "explanation": "Red, green and blue.",
+    "subject": "Computer Vision",
+    "topic": "Basics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/RGB_color_model"
+  },
+  {
+    "id": "e1267c2a",
+    "question": "Which of these is an edge detection method?",
+    "options": ["K-means", "Canny", "Softmax", "Dropout"],
+    "answer": "Canny",
+    "explanation": "Canny is a classic edge detector.",
+    "subject": "Computer Vision",
+    "topic": "Basics",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Canny_edge_detector"
+  },
+  {
+    "id": "f4a23f52",
+    "question": "In an 8-bit grayscale image, which value represents black?",
+    "options": ["255", "128", "1", "0"],
+    "answer": "0",
+    "explanation": "0 is black and 255 is white.",
+    "subject": "Computer Vision",
+    "topic": "Basics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Grayscale"
+  },
+  {
+    "id": "5d87b20f",
+    "question": "What does len([10, 20, 30]) return in Python?",
+    "options": ["60", "3", "30", "2"],
+    "answer": "3",
+    "explanation": "The list has three items.",
+    "subject": "Python and ML libraries",
+    "topic": "Python",
+    "difficulty": "beginner",
+    "source": "https://docs.python.org/3/library/functions.html"
+  },
+  {
+    "id": "64f1e97e",
+    "question": "Which library is NOT a deep learning framework?",
+    "options": ["PyTorch", "Keras", "pandas", "TensorFlow"],
+    "answer": "pandas",
+    "explanation": "pandas handles tabular data.",
+    "subject": "Python and ML libraries",
+    "topic": "Frameworks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Scikit-learn"
+  },
+  {
+    "id": "6b8ab4ee",
+    "question": "Which Python library provides the DataFrame object for tabular data?",
+    "options": ["Matplotlib", "pandas", "NumPy", "OpenCV"],
+    "answer": "pandas",
+    "explanation": "DataFrame is the main pandas structure.",
+    "subject": "Python and ML libraries",
+    "topic": "Libraries",
+    "difficulty": "beginner",
+    "source": "https://pandas.pydata.org/docs/getting_started/overview.html"
+  },
+  {
+    "id": "787d7b33",
+    "question": "Which of the following Python data types is immutable?",
+    "options": ["List", "Tuple", "Set", "Dictionary"],
+    "answer": "Tuple",
+    "explanation": "Tuples cannot be changed.",
+    "subject": "Python and ML libraries",
+    "topic": "Python",
+    "difficulty": "beginner",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html"
+  },
+  {
+    "id": "a1ef8434",
+    "question": "Which keyword is used to define a function in Python?",
+    "options": ["define", "func", "function", "def"],
+    "answer": "def",
+    "explanation": "Functions start with def.",
+    "subject": "Python and ML libraries",
+    "topic": "Python",
+    "difficulty": "beginner",
+    "source": "https://docs.python.org/3/tutorial/controlflow.html"
+  },
+  {
+    "id": "b5b3c80c",
+    "question": "Which NumPy function changes the shape of an array without changing its data?",
+    "options": ["np.reshape()", "np.arange()", "np.linspace()", "np.zeros()"],
+    "answer": "np.reshape()",
+    "explanation": "reshape gives a new shape.",
+    "subject": "Python and ML libraries",
+    "topic": "NumPy",
+    "difficulty": "intermediate",
+    "source": "https://numpy.org/doc/stable/reference/generated/numpy.reshape.html"
+  },
+  {
+    "id": "dc85e37f",
+    "question": "In scikit-learn, which method is used to train a model?",
+    "options": ["score()", "fit()", "predict()", "transform()"],
+    "answer": "fit()",
+    "explanation": "fit learns from training data.",
+    "subject": "Python and ML libraries",
+    "topic": "scikit-learn",
+    "difficulty": "intermediate",
+    "source": "https://scikit-learn.org/stable/getting_started.html"
+  },
+  {
+    "id": "1fd61b62",
+    "question": "Which library is used in machine learning projects?",
+    "options": ["NumPy", "pandas", "scikit-learn", "Matplotlib"],
+    "answer": null,
+    "explanation": "All of them are used.",
+    "subject": "Unanswerable",
+    "topic": "Ambiguous",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "25a093af",
+    "question": "A model has 50 true positives. What is its recall?",
+    "options": ["50%", "75%", "80%", "100%"],
+    "answer": null,
+    "explanation": "False negatives are missing.",
+    "subject": "Unanswerable",
+    "topic": "Missing data",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "4cbc4473",
+    "question": "Which statement is true?",
+    "options": ["Statement 1", "Statement 2", "Both", "Neither"],
+    "answer": null,
+    "explanation": "The statements are missing.",
+    "subject": "Unanswerable",
+    "topic": "Missing context",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "6f889dc5",
+    "question": "Who won the football world cup in 1998?",
+    "options": ["France", "Brazil", "Germany", "Italy"],
+    "answer": null,
+    "explanation": "Outside the supported subjects.",
+    "subject": "Unanswerable",
+    "topic": "Off topic",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "9af33d6b",
+    "question": "How confident are you about today's lecture?",
+    "options": ["Very confident", "Somewhat confident", "Not confident", "I missed it"],
+    "answer": null,
+    "explanation": "A survey question.",
+    "subject": "Unanswerable",
+    "topic": "Opinion",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "ae7b99eb",
+    "question": "Which planet is closest to the sun?",
+    "options": ["Venus", "Mercury", "Mars", "Earth"],
+    "answer": null,
+    "explanation": "Outside the supported subjects.",
+    "subject": "Unanswerable",
+    "topic": "Off topic",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "cf9e6a3d",
+    "question": "What is the output of the code shown above?",
+    "options": ["10", "20", "Error", "None"],
+    "answer": null,
+    "explanation": "The code is not part of the question.",
+    "subject": "Unanswerable",
+    "topic": "Missing context",
+    "difficulty": "beginner",
+    "source": null
+  }
+]

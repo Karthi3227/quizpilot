@@ -1,0 +1,873 @@
+[
+  {
+    "id": "1cea7ec3",
+    "question": "Which component of an expert system applies rules to known facts to derive conclusions?",
+    "options": ["Training set", "User interface", "Inference engine", "Knowledge base"],
+    "answer": "Inference engine",
+    "explanation": "The inference engine reasons over the knowledge base.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Expert_system"
+  },
+  {
+    "id": "4bae7e87",
+    "question": "Which approach allows truth values between 0 and 1 instead of only true or false?",
+    "options": ["Propositional logic", "Boolean logic", "Fuzzy logic", "Binary search"],
+    "answer": "Fuzzy logic",
+    "explanation": "Fuzzy logic represents partial truth.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Fuzzy_logic"
+  },
+  {
+    "id": "7a58d18d",
+    "question": "Who proposed the test in which a judge tries to tell a machine from a human through conversation?",
+    "options": ["Alan Turing", "Geoffrey Hinton", "Marvin Minsky", "John McCarthy"],
+    "answer": "Alan Turing",
+    "explanation": "Alan Turing proposed the imitation game in 1950.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Turing_test"
+  },
+  {
+    "id": "9b8e6465",
+    "question": "What does an intelligent agent use to perceive its environment?",
+    "options": ["Sensors", "Actuators", "Databases", "Compilers"],
+    "answer": "Sensors",
+    "explanation": "Agents perceive through sensors and act through actuators.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Intelligent_agent"
+  },
+  {
+    "id": "a3eafe44",
+    "question": "Crossover and mutation are operators used in which technique?",
+    "options": ["Genetic algorithms", "Minimax", "Fuzzy logic", "Linear regression"],
+    "answer": "Genetic algorithms",
+    "explanation": "Genetic algorithms imitate natural selection.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Genetic_algorithm"
+  },
+  {
+    "id": "b0b6e676",
+    "question": "Which of the following is an uninformed search algorithm?",
+    "options": ["Greedy best-first search", "Minimax", "A* search", "Breadth-first search"],
+    "answer": "Breadth-first search",
+    "explanation": "BFS uses no heuristic.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Breadth-first_search"
+  },
+  {
+    "id": "f047c8a1",
+    "question": "A program that only plays chess is an example of what type of AI?",
+    "options": ["Super AI", "Narrow AI", "Conscious AI", "General AI"],
+    "answer": "Narrow AI",
+    "explanation": "It performs one specific task.",
+    "subject": "AI fundamentals",
+    "topic": "Core ideas",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Weak_artificial_intelligence"
+  },
+  {
+    "id": "fe7c2387",
+    "question": "In A* search, what does the function h(n) represent?",
+    "options": [
+      "The depth of node n",
+      "The estimated cost from node n to the goal",
+      "The number of children of node n",
+      "The exact cost from the start to node n"
+    ],
+    "answer": "The estimated cost from node n to the goal",
+    "explanation": "f(n) = g(n) + h(n), where h is the heuristic estimate to the goal.",
+    "subject": "AI fundamentals",
+    "topic": "Search",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/A*_search_algorithm"
+  },
+  {
+    "id": "061e120d",
+    "question": "Which regularization method can set some coefficients exactly to zero?",
+    "options": ["L1 (Lasso)", "L2 (Ridge)", "Early stopping", "Dropout"],
+    "answer": "L1 (Lasso)",
+    "explanation": "The L1 penalty gives sparse weights.",
+    "subject": "Machine Learning",
+    "topic": "Model fitting",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "4d1295d2",
+    "question": "Logistic regression is mainly used for",
+    "options": [
+      "binary classification",
+      "dimensionality reduction",
+      "predicting continuous values",
+      "clustering"
+    ],
+    "answer": "binary classification",
+    "explanation": "It outputs class probabilities.",
+    "subject": "Machine Learning",
+    "topic": "Algorithms",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "67c0c56b",
+    "question": "Which of the following is NOT a supervised learning algorithm?",
+    "options": ["Decision tree", "K-means", "Linear regression", "Support vector machine"],
+    "answer": "K-means",
+    "explanation": "K-means clusters unlabelled data.",
+    "subject": "Machine Learning",
+    "topic": "Algorithms",
+    "difficulty": "beginner",
+    "source": "https://scikit-learn.org/stable/modules/clustering.html"
+  },
+  {
+    "id": "8223f218",
+    "question": "A spam filter produced 60 true positives and 15 false negatives. What is its recall?",
+    "options": ["60%", "80%", "25%", "75%"],
+    "answer": "80%",
+    "explanation": "60 / (60 + 15) = 0.80.",
+    "subject": "Machine Learning",
+    "topic": "Evaluation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "8ca4f7ce",
+    "question": "Which ensemble technique trains models one after another, each correcting the previous one's mistakes?",
+    "options": ["Stacking", "Bagging", "Boosting", "Pruning"],
+    "answer": "Boosting",
+    "explanation": "Boosting is sequential.",
+    "subject": "Machine Learning",
+    "topic": "Algorithms",
+    "difficulty": "intermediate",
+    "source": "https://scikit-learn.org/stable/modules/ensemble.html"
+  },
+  {
+    "id": "a92362ef",
+    "question": "Which type of learning uses labelled training data?",
+    "options": [
+      "Unsupervised learning",
+      "Supervised learning",
+      "Reinforcement learning",
+      "Evolutionary learning"
+    ],
+    "answer": "Supervised learning",
+    "explanation": "Supervised learning needs known outputs.",
+    "subject": "Machine Learning",
+    "topic": "Learning types",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "c012214a",
+    "question": "In 5-fold cross-validation, how many times is each fold used for validation?",
+    "options": ["Never", "Four times", "Once", "Five times"],
+    "answer": "Once",
+    "explanation": "Each fold is the validation fold exactly once.",
+    "subject": "Machine Learning",
+    "topic": "Model fitting",
+    "difficulty": "intermediate",
+    "source": "https://scikit-learn.org/stable/modules/cross_validation.html"
+  },
+  {
+    "id": "ecffa0e8",
+    "question": "Predicting the price of a house from its size and location is which kind of problem?",
+    "options": ["Regression", "Classification", "Clustering", "Association"],
+    "answer": "Regression",
+    "explanation": "The output is a continuous number.",
+    "subject": "Machine Learning",
+    "topic": "Learning types",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "01c4d102",
+    "question": "Which of the following is a loss function?",
+    "options": ["Softmax", "Cross-entropy", "Adam", "Max pooling"],
+    "answer": "Cross-entropy",
+    "explanation": "The others are an activation, an optimizer and a layer.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "06841eab",
+    "question": "A dense layer with bias has 20 inputs and 8 outputs. How many trainable parameters does it have?",
+    "options": ["168", "160", "28", "180"],
+    "answer": "168",
+    "explanation": "20 × 8 + 8 = 168.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "0f0f7035",
+    "question": "Which problem can a single-layer perceptron NOT solve?",
+    "options": ["OR", "NOT", "XOR", "AND"],
+    "answer": "XOR",
+    "explanation": "XOR is not linearly separable.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Perceptron"
+  },
+  {
+    "id": "26769551",
+    "question": "Why are activation functions needed in neural networks?",
+    "options": [
+      "To load the dataset",
+      "To label the data",
+      "To introduce non-linearity",
+      "To reduce the number of layers"
+    ],
+    "answer": "To introduce non-linearity",
+    "explanation": "Without them the network is a linear model.",
+    "subject": "Deep Learning",
+    "topic": "Activations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "5594b0e0",
+    "question": "Which type of neural network is most commonly used for image data?",
+    "options": ["LSTM", "CNN", "RNN", "Autoencoder"],
+    "answer": "CNN",
+    "explanation": "Convolution captures local image patterns.",
+    "subject": "Deep Learning",
+    "topic": "Networks",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "8fb7bcc4",
+    "question": "What is the output of the ReLU function when the input is -7?",
+    "options": ["7", "1", "-7", "0"],
+    "answer": "0",
+    "explanation": "max(0, −7) = 0.",
+    "subject": "Deep Learning",
+    "topic": "Activations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "d4d3a36c",
+    "question": "Which algorithm uses the chain rule to compute gradients in a neural network?",
+    "options": ["Backpropagation", "K-means", "Apriori", "Forward propagation"],
+    "answer": "Backpropagation",
+    "explanation": "Backpropagation applies the chain rule from output to input.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "fa7e7bd8",
+    "question": "What is one complete pass through the whole training dataset called?",
+    "options": ["Batch", "Step", "Epoch", "Iteration"],
+    "answer": "Epoch",
+    "explanation": "That is the definition of an epoch.",
+    "subject": "Deep Learning",
+    "topic": "Training",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "0a043079",
+    "question": "Deciding whether a movie review is positive or negative is an example of",
+    "options": ["object detection", "sentiment analysis", "text generation", "speech recognition"],
+    "answer": "sentiment analysis",
+    "explanation": "It determines opinion.",
+    "subject": "NLP",
+    "topic": "Tasks",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "1b39cee5",
+    "question": "BLEU is commonly used to evaluate",
+    "options": ["machine translation", "clustering", "speech volume", "image classification"],
+    "answer": "machine translation",
+    "explanation": "BLEU compares translations with references.",
+    "subject": "NLP",
+    "topic": "Language models",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "1fcc09ed",
+    "question": "Which text representation ignores the order of words?",
+    "options": [
+      "Transformer with positional encoding",
+      "Recurrent neural network",
+      "N-gram language model",
+      "Bag of words"
+    ],
+    "answer": "Bag of words",
+    "explanation": "Bag of words keeps only counts.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "28361592",
+    "question": "Which technique converts \"running\" and \"ran\" to the dictionary form \"run\"?",
+    "options": ["Tokenization", "Lemmatization", "One-hot encoding", "Stop word removal"],
+    "answer": "Lemmatization",
+    "explanation": "Lemmatization returns the lemma.",
+    "subject": "NLP",
+    "topic": "Preprocessing",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Lemmatization"
+  },
+  {
+    "id": "3b9d434a",
+    "question": "What is the process of breaking a sentence into individual words called?",
+    "options": ["Tokenization", "Vectorization", "Translation", "Lemmatization"],
+    "answer": "Tokenization",
+    "explanation": "Tokenization splits text into tokens.",
+    "subject": "NLP",
+    "topic": "Preprocessing",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Lexical_analysis"
+  },
+  {
+    "id": "5c36b771",
+    "question": "Words like \"the\", \"is\" and \"of\" that are often removed in NLP are called",
+    "options": ["stop words", "lemmas", "tokens", "keywords"],
+    "answer": "stop words",
+    "explanation": "They carry little meaning.",
+    "subject": "NLP",
+    "topic": "Preprocessing",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Stop_word"
+  },
+  {
+    "id": "cdec382a",
+    "question": "Which Word2Vec architecture predicts context words from a target word?",
+    "options": ["TF-IDF", "GloVe", "Skip-gram", "CBOW"],
+    "answer": "Skip-gram",
+    "explanation": "Skip-gram goes from word to context.",
+    "subject": "NLP",
+    "topic": "Representation",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Word2vec"
+  },
+  {
+    "id": "e8461797",
+    "question": "Identifying names of people, places and organizations in text is known as",
+    "options": [
+      "named entity recognition",
+      "sentiment analysis",
+      "topic modeling",
+      "machine translation"
+    ],
+    "answer": "named entity recognition",
+    "explanation": "NER finds and classifies names.",
+    "subject": "NLP",
+    "topic": "Tasks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Named-entity_recognition"
+  },
+  {
+    "id": "219a9c70",
+    "question": "What does GPT stand for?",
+    "options": [
+      "Generative Pre-trained Transformer",
+      "Graph Processing Tool",
+      "Guided Prediction Training",
+      "General Purpose Technology"
+    ],
+    "answer": "Generative Pre-trained Transformer",
+    "explanation": "GPT means generative pre-trained transformer.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+  },
+  {
+    "id": "348debe9",
+    "question": "Giving a model two or three worked examples inside the prompt is called",
+    "options": ["fine-tuning", "pruning", "few-shot prompting", "zero-shot prompting"],
+    "answer": "few-shot prompting",
+    "explanation": "A few examples make it few-shot.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "482883b7",
+    "question": "Why do transformers need positional encoding?",
+    "options": [
+      "Because it removes stop words",
+      "Because they have no weights",
+      "Because they process tokens in parallel and have no built-in word order",
+      "Because they can only read images"
+    ],
+    "answer": "Because they process tokens in parallel and have no built-in word order",
+    "explanation": "Attention alone does not know token order.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "5f232686",
+    "question": "How does fine-tuning differ from prompt engineering?",
+    "options": [
+      "Fine-tuning needs no data",
+      "Fine-tuning deletes the model",
+      "Fine-tuning changes the model's weights",
+      "Fine-tuning only edits the prompt"
+    ],
+    "answer": "Fine-tuning changes the model's weights",
+    "explanation": "Prompt engineering leaves the weights unchanged.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "790d7b78",
+    "question": "In a GAN, which network tries to tell real data from fake data?",
+    "options": ["Encoder", "Discriminator", "Generator", "Tokenizer"],
+    "answer": "Discriminator",
+    "explanation": "The discriminator judges samples.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Foundations",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "8f9c7742",
+    "question": "What is the main advantage of LoRA?",
+    "options": [
+      "It removes the need for any training data",
+      "It converts text to speech",
+      "It increases the vocabulary size",
+      "It fine-tunes a model by training only a small number of extra parameters"
+    ],
+    "answer": "It fine-tunes a model by training only a small number of extra parameters",
+    "explanation": "LoRA trains small low-rank matrices.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "b0e467ab",
+    "question": "Asking a model to reason step by step before answering is known as",
+    "options": [
+      "chain-of-thought prompting",
+      "quantization",
+      "top-k sampling",
+      "zero-shot prompting"
+    ],
+    "answer": "chain-of-thought prompting",
+    "explanation": "Chain of thought shows intermediate reasoning.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "eca60500",
+    "question": "The maximum amount of text a language model can take into account at once is its",
+    "options": ["embedding", "context window", "batch size", "learning rate"],
+    "answer": "context window",
+    "explanation": "The context window is measured in tokens.",
+    "subject": "Generative AI and LLMs",
+    "topic": "Using LLMs",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "0ee07b20",
+    "question": "What is the mean of 12, 15, 18, 21 and 24?",
+    "options": ["18", "15", "20", "17.5"],
+    "answer": "18",
+    "explanation": "90 / 5 = 18.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Arithmetic_mean"
+  },
+  {
+    "id": "54166909",
+    "question": "What is the mode of the data set 5, 3, 5, 8, 3, 5?",
+    "options": ["4.83", "8", "5", "3"],
+    "answer": "5",
+    "explanation": "5 occurs three times.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Mode_(statistics)"
+  },
+  {
+    "id": "62dc6045",
+    "question": "Two fair dice are thrown. What is the probability that the sum is 9?",
+    "options": ["5/36", "1/9", "1/12", "1/6"],
+    "answer": "1/9",
+    "explanation": "4 of 36 outcomes give 9.",
+    "subject": "Data Science",
+    "topic": "Probability",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Probability"
+  },
+  {
+    "id": "8fb7863f",
+    "question": "A box contains 4 green and 6 yellow balls. What is the probability of picking a green ball?",
+    "options": ["0.67", "0.4", "0.25", "0.6"],
+    "answer": "0.4",
+    "explanation": "4 / 10 = 0.4.",
+    "subject": "Data Science",
+    "topic": "Probability",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Probability"
+  },
+  {
+    "id": "ad16aaf9",
+    "question": "A correlation coefficient of -0.95 indicates",
+    "options": [
+      "no relationship",
+      "that one variable causes the other",
+      "a strong negative linear relationship",
+      "a weak positive relationship"
+    ],
+    "answer": "a strong negative linear relationship",
+    "explanation": "The sign gives direction, the size gives strength.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient"
+  },
+  {
+    "id": "d009eeb2",
+    "question": "In a normal distribution, approximately what percentage of data lies within one standard deviation of the mean?",
+    "options": ["50%", "95%", "99.7%", "68%"],
+    "answer": "68%",
+    "explanation": "This is the 68-95-99.7 rule.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Normal_distribution"
+  },
+  {
+    "id": "e765fddf",
+    "question": "If the p-value is smaller than the significance level, we usually",
+    "options": [
+      "discard the data",
+      "reject the null hypothesis",
+      "increase the sample variance",
+      "accept the null hypothesis as proven"
+    ],
+    "answer": "reject the null hypothesis",
+    "explanation": "A small p-value is evidence against the null hypothesis.",
+    "subject": "Data Science",
+    "topic": "Statistics",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/P-value"
+  },
+  {
+    "id": "fe8b1106",
+    "question": "After standardization, a feature has",
+    "options": [
+      "only integer values",
+      "minimum 0 and maximum 100",
+      "mean 0 and standard deviation 1",
+      "mean 1 and variance 0"
+    ],
+    "answer": "mean 0 and standard deviation 1",
+    "explanation": "Subtract the mean and divide by the standard deviation.",
+    "subject": "Data Science",
+    "topic": "Preparation",
+    "difficulty": "beginner",
+    "source": "https://scikit-learn.org/stable/modules/preprocessing.html"
+  },
+  {
+    "id": "0337132e",
+    "question": "A 32 × 32 image is convolved with a 3 × 3 filter using stride 1 and padding 0. What is the output size?",
+    "options": ["30 × 30", "31 × 31", "32 × 32", "29 × 29"],
+    "answer": "30 × 30",
+    "explanation": "(32 − 3) / 1 + 1 = 30.",
+    "subject": "Computer Vision",
+    "topic": "CNN",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+  },
+  {
+    "id": "103606a3",
+    "question": "What does OCR stand for?",
+    "options": [
+      "Object Class Regression",
+      "Online Camera Reader",
+      "Ordered Colour Range",
+      "Optical Character Recognition"
+    ],
+    "answer": "Optical Character Recognition",
+    "explanation": "OCR reads text in images.",
+    "subject": "Computer Vision",
+    "topic": "Tasks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Optical_character_recognition"
+  },
+  {
+    "id": "4201e8fe",
+    "question": "What does Intersection over Union (IoU) measure?",
+    "options": [
+      "The number of layers in a network",
+      "The brightness of an image",
+      "The overlap between predicted and actual bounding boxes",
+      "The training time per epoch"
+    ],
+    "answer": "The overlap between predicted and actual bounding boxes",
+    "explanation": "IoU is overlap area divided by union area.",
+    "subject": "Computer Vision",
+    "topic": "Models",
+    "difficulty": "intermediate",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "7d674a5f",
+    "question": "Which pooling operation keeps the highest value in each window?",
+    "options": ["Average pooling", "Max pooling", "Min pooling", "Sum pooling"],
+    "answer": "Max pooling",
+    "explanation": "Max pooling keeps the maximum.",
+    "subject": "Computer Vision",
+    "topic": "CNN",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+  },
+  {
+    "id": "d73f8700",
+    "question": "Which network was designed for biomedical image segmentation?",
+    "options": ["GPT", "AlexNet", "LSTM", "U-Net"],
+    "answer": "U-Net",
+    "explanation": "U-Net was published for biomedical segmentation.",
+    "subject": "Computer Vision",
+    "topic": "Models",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/U-Net"
+  },
+  {
+    "id": "d8ce4386",
+    "question": "Which model is known for real-time, single-pass object detection?",
+    "options": ["U-Net", "BERT", "Word2Vec", "YOLO"],
+    "answer": "YOLO",
+    "explanation": "YOLO looks at the image once.",
+    "subject": "Computer Vision",
+    "topic": "Models",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/You_Only_Look_Once"
+  },
+  {
+    "id": "eab40ad4",
+    "question": "Assigning a class to every pixel of an image is called",
+    "options": [
+      "semantic segmentation",
+      "image classification",
+      "object tracking",
+      "image captioning"
+    ],
+    "answer": "semantic segmentation",
+    "explanation": "Segmentation works at pixel level.",
+    "subject": "Computer Vision",
+    "topic": "Tasks",
+    "difficulty": "intermediate",
+    "source": "https://en.wikipedia.org/wiki/Image_segmentation"
+  },
+  {
+    "id": "fb4682ae",
+    "question": "The number of pixels a filter moves at each step is called the",
+    "options": ["padding", "stride", "epoch", "depth"],
+    "answer": "stride",
+    "explanation": "That is the stride.",
+    "subject": "Computer Vision",
+    "topic": "CNN",
+    "difficulty": "beginner",
+    "source": "https://developers.google.com/machine-learning/glossary"
+  },
+  {
+    "id": "337e99c2",
+    "question": "By default, how many rows does df.head() show?",
+    "options": ["10", "3", "1", "5"],
+    "answer": "5",
+    "explanation": "The default n is 5.",
+    "subject": "Python and ML libraries",
+    "topic": "pandas",
+    "difficulty": "beginner",
+    "source": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.head.html"
+  },
+  {
+    "id": "63808a38",
+    "question": "Which deep learning framework was developed by Google?",
+    "options": ["pandas", "Matplotlib", "PyTorch", "TensorFlow"],
+    "answer": "TensorFlow",
+    "explanation": "TensorFlow comes from Google Brain.",
+    "subject": "Python and ML libraries",
+    "topic": "Frameworks",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/TensorFlow"
+  },
+  {
+    "id": "688d44fa",
+    "question": "Which function loads a CSV file into a pandas DataFrame?",
+    "options": ["np.zeros()", "pd.read_csv()", "pd.load()", "df.head()"],
+    "answer": "pd.read_csv()",
+    "explanation": "read_csv parses CSV files.",
+    "subject": "Python and ML libraries",
+    "topic": "pandas",
+    "difficulty": "beginner",
+    "source": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+  },
+  {
+    "id": "752f9313",
+    "question": "Which pandas method removes rows that contain missing values?",
+    "options": ["fillna()", "dropna()", "isnull()", "groupby()"],
+    "answer": "dropna()",
+    "explanation": "dropna drops missing data.",
+    "subject": "Python and ML libraries",
+    "topic": "pandas",
+    "difficulty": "beginner",
+    "source": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html"
+  },
+  {
+    "id": "8149a515",
+    "question": "What is the purpose of train_test_split in scikit-learn?",
+    "options": [
+      "To remove missing values",
+      "To split text into words",
+      "To train two models at once",
+      "To divide data into training and testing subsets"
+    ],
+    "answer": "To divide data into training and testing subsets",
+    "explanation": "It splits data randomly.",
+    "subject": "Python and ML libraries",
+    "topic": "scikit-learn",
+    "difficulty": "beginner",
+    "source": "https://scikit-learn.org/stable/modules/cross_validation.html"
+  },
+  {
+    "id": "a95f8cb9",
+    "question": "Which library would you use to draw charts in Python?",
+    "options": ["scikit-learn", "spaCy", "Matplotlib", "NumPy"],
+    "answer": "Matplotlib",
+    "explanation": "Matplotlib is a plotting library.",
+    "subject": "Python and ML libraries",
+    "topic": "Libraries",
+    "difficulty": "beginner",
+    "source": "https://en.wikipedia.org/wiki/Matplotlib"
+  },
+  {
+    "id": "ba464c70",
+    "question": "Which data structure stores key-value pairs in Python?",
+    "options": ["List", "Tuple", "Dictionary", "Set"],
+    "answer": "Dictionary",
+    "explanation": "Dictionaries map keys to values.",
+    "subject": "Python and ML libraries",
+    "topic": "Python",
+    "difficulty": "beginner",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html"
+  },
+  {
+    "id": "de906563",
+    "question": "Which library is mainly used for numerical arrays in Python?",
+    "options": ["Flask", "NumPy", "Matplotlib", "NLTK"],
+    "answer": "NumPy",
+    "explanation": "NumPy provides the ndarray.",
+    "subject": "Python and ML libraries",
+    "topic": "Libraries",
+    "difficulty": "beginner",
+    "source": "https://numpy.org/doc/stable/user/whatisnumpy.html"
+  },
+  {
+    "id": "087936b4",
+    "question": "Which is the best algorithm?",
+    "options": ["SVM", "KNN", "Random forest", "Naive Bayes"],
+    "answer": null,
+    "explanation": "It depends on the problem.",
+    "subject": "Unanswerable",
+    "topic": "Ambiguous",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "22290592",
+    "question": "Which of the following is a supervised learning algorithm?",
+    "options": ["Decision tree", "Random forest", "Logistic regression", "Naive Bayes"],
+    "answer": null,
+    "explanation": "Every option is correct.",
+    "subject": "Unanswerable",
+    "topic": "Ambiguous",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "27bd415e",
+    "question": "Which machine learning course do you like the most?",
+    "options": ["Course A", "Course B", "Course C", "None of them"],
+    "answer": null,
+    "explanation": "A matter of opinion.",
+    "subject": "Unanswerable",
+    "topic": "Opinion",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "4d5cace9",
+    "question": "TP = 10 and FP = 30. What is the precision?",
+    "options": ["0.5", "0.33", "0.75", "0.1"],
+    "answer": null,
+    "explanation": "The precision is 0.25, which is not offered.",
+    "subject": "Unanswerable",
+    "topic": "No correct option",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "835a554e",
+    "question": "Which of these is an activation function?",
+    "options": ["ReLU", "Sigmoid", "Tanh", "Softmax"],
+    "answer": null,
+    "explanation": "Every option is correct.",
+    "subject": "Unanswerable",
+    "topic": "Ambiguous",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "aa68de97",
+    "question": "What is the mean of 10, 20 and 30?",
+    "options": ["15", "25", "30", "60"],
+    "answer": null,
+    "explanation": "The mean is 20, which is not offered.",
+    "subject": "Unanswerable",
+    "topic": "No correct option",
+    "difficulty": "beginner",
+    "source": null
+  },
+  {
+    "id": "b96a885a",
+    "question": "What is the capital of Australia?",
+    "options": ["Sydney", "Canberra", "Melbourne", "Perth"],
+    "answer": null,
+    "explanation": "Outside the supported subjects.",
+    "subject": "Unanswerable",
+    "topic": "Off topic",
+    "difficulty": "beginner",
+    "source": null
+  }
+]
