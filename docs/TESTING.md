@@ -150,7 +150,7 @@ Recorded on 2026-12-16 (Windows 11, Node 22.22.0, Chrome 159.0.8154.58).
 | `tests/e2e/answers.mjs`     | ✅ **19 / 19** answer and cloud checks passed                     |
 | `scripts/check-sources.mjs` | ✅ 183 cited pages open; all 339 concepts are named on their page |
 
-**Groq has been tested only against a fake server.** The real service, Chrome's real permission
+**In Phase 3, Groq was tested only against a fake server** ([real results](#testing-the-real-groq)). The real service, Chrome's real permission
 dialog and real answer quality have not been tested.
 
 ## Answer benchmark
@@ -212,7 +212,7 @@ Held-out results in detail:
 
 `npm run benchmark` sends all 134 questions through the page, worker and side panel. In Chrome the
 answers match the results above. `localAnswer` is the time spent on the answer itself; the other rows
-include Phase 2 detection. The cloud path has no measurements because the real service was not used.
+include Phase 2 detection. Cloud times are under [Phase 4](#phase-4-test-results).
 
 | Measurement (ms)   | Samples | Min   | Median | P95   | P99   | Max   | Target | P95 in target |
 | ------------------ | ------- | ----- | ------ | ----- | ----- | ----- | ------ | ------------- |

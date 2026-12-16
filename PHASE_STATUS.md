@@ -14,7 +14,7 @@
 
 ## Phase 3 — Hybrid Intelligence Engine
 
-**Overall:** local answers complete. The cloud option is built, but tested only with a fake server. Merged to `main`.
+**Overall:** local answers complete. The cloud option was tested with a fake server in this phase, and with the real Groq in Phase 4. Merged to `main`.
 
 | Milestone                                     | Status                                                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@
 | Benchmark with locked held-out questions      | ✅ Done; 51 of 64 (79.7%) right on held-out, see [docs/TESTING.md](docs/TESTING.md#answer-benchmark) |
 | Confidence measured on tuning questions       | ✅ Done                                                                                              |
 | Side panel answers, caching, clearing on stop | ✅ Done; checked in real Chrome                                                                      |
-| Optional Groq client                          | ✅ Built; ⏳ real service not tested, needs the owner's key                                          |
+| Optional Groq client                          | ✅ Done; real service tested in Phase 4                                                              |
 | Human review of questions and knowledge       | ⏳ Waiting for the owner or a teacher                                                                |
 
 ## Phase 2 — Question Detection
