@@ -197,17 +197,20 @@ try {
   await admin.close();
   const popup2 = await chrome_.popup(site);
   check('reloaded extension starts clean', /Inactive/.test(await session(popup2, /Inactive/)));
-  await popup2.evaluate(() => {
+  await click(popup2, 'Start Session');
+  await session(popup2, /Active.*Connected/);
+  // The side panel stays open if the window loses focus; a popup does not.
+  await click(popup2, 'Open Side Panel');
+  const panel2 = await chrome_.view('sidepanel');
+  await panel2.evaluate(() => {
     globalThis.states = [];
     chrome.runtime.onMessage.addListener((m) => {
       if (m.type === 'DETECTION_SNAPSHOT_CHANGED') globalThis.states.push(m.detection.state);
     });
   });
-  await click(popup2, 'Start Session');
-  await session(popup2, /Active.*Connected/);
   await render(site, 'What is bagging?', ['Nine', 'Ten']);
   await sleep(600);
-  const afterReload = await popup2.evaluate(() => globalThis.states);
+  const afterReload = await panel2.evaluate(() => globalThis.states);
   check(
     'same page works after an extension reload, without duplicates',
     afterReload.filter((s) => s === 'QUESTION_READY').length === 1,

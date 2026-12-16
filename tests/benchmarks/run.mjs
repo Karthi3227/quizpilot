@@ -2,7 +2,9 @@
  * Measures extraction speed in real Chrome on the local simulator.
  * Usage: npm run benchmark [questions]. Other websites are not measured.
  */
+import { readFileSync } from 'node:fs';
 import os from 'node:os';
+import { resolve } from 'node:path';
 import { click, launch, sessionText, sleep, until } from '../e2e/harness.mjs';
 
 const rounds = Number(process.argv[2] ?? 300);
@@ -81,7 +83,42 @@ try {
     return reply.metrics;
   });
 
-  const rows = Object.entries({ ...metrics.latency, pageToSidePanel: summarize(toPanel) });
+  // Every benchmark question through the whole path: page, worker, side panel.
+  await panel.evaluate(() => {
+    globalThis.answers = {};
+    chrome.runtime.onMessage.addListener((m) => {
+      const { current, answer } = m.detection ?? {};
+      if (current && answer) globalThis.answers[current.questionText] = answer;
+    });
+  });
+  const answerMs = [];
+  const score = {};
+  for (const set of ['tuning', 'heldout']) {
+    const file = resolve(import.meta.dirname, `dataset/${set}.json`);
+    const questions = JSON.parse(readFileSync(file, 'utf8'));
+    score[set] = { right: 0, wrong: 0, open: 0 };
+    for (const q of questions) {
+      await page.evaluate((v) => window.simulator.render(v), q);
+      const answer = await until(
+        () => panel.evaluate((t) => globalThis.answers[t], q.question),
+        Boolean,
+        3000,
+      );
+      if (!answer) {
+        missed++;
+        continue;
+      }
+      answerMs.push(answer.processingLatencyMs);
+      const given = answer.suggestedAnswer;
+      score[set][given === null ? 'open' : given === q.answer ? 'right' : 'wrong']++;
+    }
+  }
+
+  const rows = Object.entries({
+    ...metrics.latency,
+    pageToSidePanel: summarize(toPanel),
+    localAnswer: summarize(answerMs),
+  });
   console.log(`Source: local simulator, ${rounds} questions, one at a time`);
   console.log(`${await app.browser.version()}, ${os.version()}, ${os.cpus()[0].model.trim()}\n`);
   console.log(
@@ -101,6 +138,11 @@ try {
     `\nExtracted: ${metrics.successful}, failed: ${metrics.failed}, ` +
       `duplicates ignored: ${metrics.duplicates}, not shown in panel: ${missed}`,
   );
+  for (const [set, s] of Object.entries(score)) {
+    console.log(
+      `Answers in Chrome, ${set}: ${s.right} right, ${s.wrong} wrong, ${s.open} left open`,
+    );
+  }
   if (missed || metrics.failed || metrics.successful !== rounds) failed = true;
 } finally {
   await app.close();

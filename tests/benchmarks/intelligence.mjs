@@ -77,6 +77,17 @@ console.log(
   `\nSuggestions with supporting evidence shown: ${withEvidence.filter((x) => x.r.evidence.length > 0).length} of ${withEvidence.length}`,
 );
 
+// Retrieval alone: is the concept that answers the question among the best matches?
+const { KnowledgeIndex } = await server.ssrLoadModule('/src/intelligence/retrieval.ts');
+const index = new KnowledgeIndex();
+const named = answerable.filter((x) => index.find(x.answer));
+const foundWithin = (n) =>
+  named.filter((x) => index.search(x.question, n).some((r) => r.concept === index.find(x.answer)))
+    .length;
+console.log(
+  `Retrieval, for the ${named.length} questions whose answer is a concept: first match ${foundWithin(1)}, within three ${foundWithin(3)}`,
+);
+
 const { CALIBRATION } = await server.ssrLoadModule('/src/intelligence/calibration.ts');
 if (isHeldOut) {
   console.log(

@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 
 const root = resolve(import.meta.dirname, '../..');
-const dist = resolve(root, 'dist');
+const builtExtension = resolve(root, 'dist');
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,7 +29,7 @@ export async function click(page, name) {
   await button.click();
 }
 
-export async function launch() {
+export async function launch({ dist = builtExtension } = {}) {
   if (!existsSync(resolve(dist, 'manifest.json'))) {
     throw new Error('dist/ is missing. Run "npm run build" first.');
   }
@@ -49,7 +49,13 @@ export async function launch() {
       enableExtensions: true,
       pipe: true,
       defaultViewport: null,
-      args: ['--no-first-run'],
+      args: [
+        '--no-first-run',
+        // Keep working when other windows cover the test window.
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        '--disable-features=CalculateNativeWinOcclusion',
+      ],
     });
   } catch (err) {
     await server.close();

@@ -17,8 +17,9 @@
     "icons": "node scripts/generate-icons.mjs",
     "validate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run validate:manifest",
     "simulator": "vite --config vite.simulator.config.ts",
-    "test:e2e": "npm run build && node tests/e2e/run.mjs",
-    "benchmark": "npm run build && node tests/benchmarks/run.mjs"
+    "test:e2e": "npm run build && node tests/e2e/run.mjs && node tests/e2e/answers.mjs",
+    "benchmark": "npm run build && node tests/benchmarks/run.mjs",
+    "benchmark:answers": "node tests/benchmarks/intelligence.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
