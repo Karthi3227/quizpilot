@@ -8,6 +8,7 @@ npm run test:watch          # watch mode
 npx vitest run tests/unit   # one folder
 npm run test:e2e            # real Chrome (opens a window)
 npm run benchmark           # real-Chrome speed measurements
+npm run benchmark:answers   # answer accuracy on the tuning questions
 npm run validate            # typecheck + lint + tests + build + manifest validation
 ```
 
@@ -25,21 +26,26 @@ npm run validate            # typecheck + lint + tests + build + manifest valida
 
 ## Coverage
 
-| Area               | File                                      | Tests | What is covered                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------ | ----------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Session controller | `tests/unit/sessionController.test.ts`    | 35    | Initial state; start, activate, pause, resume, stop, fail; duration with and without pauses; invalid transitions; invalid tab ids; duplicate and concurrent starts; persistence order; restore of ACTIVE/PAUSED; interrupted STARTING → ERROR; corrupt or unreadable storage; failing saves; listeners, unsubscribe, dispose, throwing listener                                                              |
-| Message validation | `tests/unit/messages.test.ts`             | 26    | Every valid request; unknown types, prototype keys, missing, wrong or extra fields, non-plain objects; broadcast, content and response validators                                                                                                                                                                                                                                                            |
-| Messaging client   | `tests/unit/messaging.test.ts`            | 10    | Success and error replies; missing response; malformed response; retry on unreachable worker; `NO_RECEIVER`; other transport errors; timeout; broadcast filtering by sender and shape                                                                                                                                                                                                                        |
-| Message router     | `tests/integration/messageRouter.test.ts` | 17    | Sender checks (other extension, content script, web URL, no URL); malformed messages; start → ACTIVE; blocked page → ERROR; duplicate start; stop while connecting; pause, resume, stop, status; invalid transition; side panel open and failure; internal errors                                                                                                                                            |
-| Service worker     | `tests/integration/serviceWorker.test.ts` | 21    | Top-level listener registration; start with injection, handshake, persistence and broadcasts; **state restored after a simulated worker restart**; stop detaches the page; blocked page; tab closed → stopped; tab navigation → disconnected; content-script session commands refused; page reports accepted only from the session tab, frame and session; stop erases stored questions; reload reconnection |
-| Content script     | `tests/integration/contentScript.test.ts` | 14    | Handshake; no duplicate listeners on re-injection; ignores other senders and unknown messages; detach removes the listener; monitoring start, pause and stop; unsupported page; retry; replacing a stale copy                                                                                                                                                                                                |
-| Popup UI           | `tests/integration/popup.test.tsx`        | 9     | Inactive rendering with no fabricated data; Start sends `START_SESSION` with the active tab id; Stop; Pause/Resume; page-blocked error; unreachable background; broadcast updates; Open Side Panel; keyboard operation                                                                                                                                                                                       |
-| Side panel UI      | `tests/integration/sidepanel.test.tsx`    | 10    | Empty state; detection status, question, options, history and clearing; markup shown as text; clearing on stop; session start/stop with real activity entries; accessible settings toggle listing permissions                                                                                                                                                                                                |
-| UI helpers         | `tests/unit/uiHelpers.test.ts`            | 10    | Duration formatting; website status text; activity descriptions                                                                                                                                                                                                                                                                                                                                              |
-| Manifest           | `tests/unit/manifest.test.ts`             | 5     | MV3; version matches `package.json`; exactly the four approved permissions and no site access; strict CSP; entry paths; icons exist                                                                                                                                                                                                                                                                          |
-| Page extraction    | `tests/integration/detection.test.ts`     | 36    | All 25 simulator scenarios through the real observer, adapter and detector; start and stop; unsupported pages; visible text only                                                                                                                                                                                                                                                                             |
-| Question text      | `tests/unit/detectionText.test.ts`        | 38    | Normalizing, classifying, validating, fingerprints                                                                                                                                                                                                                                                                                                                                                           |
-| Question detector  | `tests/unit/questionDetector.test.ts`     | 15    | Event order, duplicates, updates, invalid input, timeouts, stop                                                                                                                                                                                                                                                                                                                                              |
+| Area                      | File                                      | Tests | What is covered                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------- | ----------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session controller        | `tests/unit/sessionController.test.ts`    | 35    | Initial state; start, activate, pause, resume, stop, fail; duration with and without pauses; invalid transitions; invalid tab ids; duplicate and concurrent starts; persistence order; restore of ACTIVE/PAUSED; interrupted STARTING → ERROR; corrupt or unreadable storage; failing saves; listeners, unsubscribe, dispose, throwing listener                                                              |
+| Message validation        | `tests/unit/messages.test.ts`             | 26    | Every valid request; unknown types, prototype keys, missing, wrong or extra fields, non-plain objects; broadcast, content and response validators                                                                                                                                                                                                                                                            |
+| Messaging client          | `tests/unit/messaging.test.ts`            | 10    | Success and error replies; missing response; malformed response; retry on unreachable worker; `NO_RECEIVER`; other transport errors; timeout; broadcast filtering by sender and shape                                                                                                                                                                                                                        |
+| Message router            | `tests/integration/messageRouter.test.ts` | 17    | Sender checks (other extension, content script, web URL, no URL); malformed messages; start → ACTIVE; blocked page → ERROR; duplicate start; stop while connecting; pause, resume, stop, status; invalid transition; side panel open and failure; internal errors                                                                                                                                            |
+| Service worker            | `tests/integration/serviceWorker.test.ts` | 21    | Top-level listener registration; start with injection, handshake, persistence and broadcasts; **state restored after a simulated worker restart**; stop detaches the page; blocked page; tab closed → stopped; tab navigation → disconnected; content-script session commands refused; page reports accepted only from the session tab, frame and session; stop erases stored questions; reload reconnection |
+| Content script            | `tests/integration/contentScript.test.ts` | 14    | Handshake; no duplicate listeners on re-injection; ignores other senders and unknown messages; detach removes the listener; monitoring start, pause and stop; unsupported page; retry; replacing a stale copy                                                                                                                                                                                                |
+| Popup UI                  | `tests/integration/popup.test.tsx`        | 9     | Inactive rendering with no fabricated data; Start sends `START_SESSION` with the active tab id; Stop; Pause/Resume; page-blocked error; unreachable background; broadcast updates; Open Side Panel; keyboard operation                                                                                                                                                                                       |
+| Side panel UI             | `tests/integration/sidepanel.test.tsx`    | 10    | Empty state; detection status, question, options, history and clearing; markup shown as text; clearing on stop; session start/stop with real activity entries; accessible settings toggle listing permissions                                                                                                                                                                                                |
+| UI helpers                | `tests/unit/uiHelpers.test.ts`            | 10    | Duration formatting; website status text; activity descriptions                                                                                                                                                                                                                                                                                                                                              |
+| Manifest                  | `tests/unit/manifest.test.ts`             | 5     | MV3; version matches `package.json`; exactly the four approved permissions and no site access; strict CSP; entry paths; icons exist                                                                                                                                                                                                                                                                          |
+| Page extraction           | `tests/integration/detection.test.ts`     | 36    | All 25 simulator scenarios through the real observer, adapter and detector; start and stop; unsupported pages; visible text only                                                                                                                                                                                                                                                                             |
+| Question text             | `tests/unit/detectionText.test.ts`        | 38    | Normalizing, classifying, validating, fingerprints                                                                                                                                                                                                                                                                                                                                                           |
+| Question detector         | `tests/unit/questionDetector.test.ts`     | 15    | Event order, duplicates, updates, invalid input, timeouts, stop                                                                                                                                                                                                                                                                                                                                              |
+| Numerical solvers         | `tests/unit/solvers.test.ts`              | 50    | Hand-worked answers for every solver; unused numbers, missing inputs and ties give no result                                                                                                                                                                                                                                                                                                                 |
+| Answer engine             | `tests/unit/engine.test.ts`               | 24    | Method choice, uncertain and unresolved questions, option order, answer format validation                                                                                                                                                                                                                                                                                                                    |
+| Knowledge and dataset     | `tests/unit/knowledge.test.ts`            | 21    | Complete entries, unique names, search, locked split, recalculated answers, calibration                                                                                                                                                                                                                                                                                                                      |
+| Groq client               | `tests/unit/groq.test.ts`                 | 17    | What is sent, reply validation, errors, timeout and cancelling, with a mock server                                                                                                                                                                                                                                                                                                                           |
+| Answers in the side panel | `tests/integration/answers.test.tsx`      | 19    | Local answers, opt-in, key handling, late replies, clearing on stop                                                                                                                                                                                                                                                                                                                                          |
 
 The built extension is also checked by `npm run validate:manifest` (`scripts/validate-manifest.mjs`):
 MV3 shape, permission allow-list, no host permissions or static content scripts, safe CSP, every
@@ -129,3 +135,88 @@ Extracted: 300, failed: 0, duplicates ignored: 0, not shown in panel: 0.
 Detection deliberately waits 25 ms for page changes to settle, which is most of the total.
 _pageToSidePanel_ runs from the page change until the question is in the side panel's DOM; it has no
 target and compares clocks of two processes, so treat it as approximate.
+
+## Phase 3 test results
+
+Recorded on 2026-12-16 (Windows 11, Node 22.22.0, Chrome 159.0.8154.58).
+
+| Check                       | Result                                                            |
+| --------------------------- | ----------------------------------------------------------------- |
+| `npm run validate`          | ✅ exit code 0, **377 / 377** unit and integration tests passed   |
+| `tests/e2e/run.mjs`         | ✅ **48 / 48** Phase 1 and 2 checks passed, four runs in a row    |
+| `tests/e2e/answers.mjs`     | ✅ **19 / 19** answer and cloud checks passed                     |
+| `scripts/check-sources.mjs` | ✅ 183 cited pages open; all 339 concepts are named on their page |
+
+**Groq has been tested only against a fake server.** The real service, Chrome's real permission
+dialog and real answer quality have not been tested.
+
+## Answer benchmark
+
+`tests/benchmarks/dataset/` holds 134 questions: 120 with an answer (15 for each of the 8 subjects)
+and 14 that cannot be answered. They are original and cite a source. The split was made by a hash of
+the question text before any tuning, and a test fails if the held-out file changes or shares a
+question with the tuning file. Numerical answers are recalculated in a test without the solvers.
+
+The engine was frozen (commit `3c6b759`) before the held-out questions were first scored.
+
+| Measure                          | Tuning                              | **Held-out**                        |
+| -------------------------------- | ----------------------------------- | ----------------------------------- |
+| Right                            | 43 of 56 (76.8%)                    | **51 of 64 (79.7%)**                |
+| Wrong                            | 0 (0.0%)                            | **2 (3.1%)**                        |
+| Not answered                     | 13 (23.2%)                          | **11 (17.2%)**                      |
+| Right when it suggests an answer | 43 of 43 (100.0%)                   | **51 of 53 (96.2%)**                |
+| Unanswerable questions left open | 6 of 7                              | **7 of 7**                          |
+| Retrieval alone                  | 31: first match 24, within three 29 | 39: first match 32, within three 34 |
+
+Held-out results in detail:
+
+| Subject                 | Questions | Right | Wrong | Not answered |
+| ----------------------- | --------- | ----- | ----- | ------------ |
+| AI fundamentals         | 8         | 4     | 0     | 4            |
+| Computer Vision         | 8         | 8     | 0     | 0            |
+| Data Science            | 8         | 6     | 1     | 1            |
+| Deep Learning           | 8         | 7     | 0     | 1            |
+| Generative AI and LLMs  | 8         | 5     | 1     | 2            |
+| Machine Learning        | 8         | 7     | 0     | 1            |
+| NLP                     | 8         | 7     | 0     | 1            |
+| Python and ML libraries | 8         | 7     | 0     | 1            |
+
+| Method           | Questions | Right | Wrong | Not answered |
+| ---------------- | --------- | ----- | ----- | ------------ |
+| KNOWLEDGE:fair   | 16        | 15    | 1     | 0            |
+| KNOWLEDGE:strong | 24        | 23    | 1     | 0            |
+| NUMERICAL:exact  | 8         | 8     | 0     | 0            |
+| RULE:exact       | 5         | 5     | 0     | 0            |
+
+| Confidence group | Predicted from tuning | Measured on held-out |
+| ---------------- | --------------------- | -------------------- |
+| KNOWLEDGE:fair   | 8 of 8                | 15 of 16             |
+| KNOWLEDGE:strong | 21 of 22              | 23 of 24             |
+| NUMERICAL:exact  | 9 of 9                | 8 of 8               |
+| RULE:exact       | 5 of 5                | 5 of 5               |
+
+**How far to trust this**
+
+- The same author wrote the questions and the knowledge base, so real quizzes will probably score
+  lower.
+- Answers are **awaiting human review**. The source check shows that a page covers the concept, not
+  that each statement is correct.
+- The groups are small, so confidence is a rough estimate. It is shown as (right + 1) / (total + 2)
+  from the tuning questions, and as "Not enough data" below five results.
+- Explanations were checked for being present and tied to evidence. Nobody has rated their quality.
+
+## Answer speed
+
+`npm run benchmark` sends all 134 questions through the page, worker and side panel. In Chrome the
+answers match the results above. `localAnswer` is the time spent on the answer itself; the other rows
+include Phase 2 detection. The cloud path has no measurements because the real service was not used.
+
+| Measurement (ms)   | Samples | Min   | Median | P95   | P99   | Max   | Target | P95 in target |
+| ------------------ | ------- | ----- | ------ | ----- | ----- | ----- | ------ | ------------- |
+| mutationDetection  | 301     | 0.10  | 25.70  | 26.70 | 27.00 | 27.20 | < 50   | yes           |
+| questionExtraction | 300     | 0.00  | 0.10   | 0.20  | 0.20  | 1.20  | < 100  | yes           |
+| optionExtraction   | 300     | 0.00  | 0.10   | 0.20  | 0.30  | 0.40  | < 100  | yes           |
+| normalization      | 300     | 0.00  | 0.00   | 0.10  | 0.20  | 0.90  | < 20   | yes           |
+| endToEnd           | 300     | 25.20 | 25.90  | 27.00 | 27.20 | 29.50 | < 200  | yes           |
+| pageToSidePanel    | 300     | 28.50 | 29.70  | 31.50 | 32.90 | 70.10 | none   | n/a           |
+| localAnswer        | 134     | 0.10  | 1.20   | 1.90  | 2.20  | 2.60  | none   | n/a           |

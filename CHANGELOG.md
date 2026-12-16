@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] — Phase 3: Hybrid intelligence
+
+### Added
+
+- Local answer engine: numerical solvers, rules, and a 339-concept knowledge base with sources.
+- Side panel answers with explanation, method, measured confidence, time and evidence, and honest "Not sure" and "No local answer" states.
+- Optional cloud AI through Groq: off by default, one click per question, key kept in memory only.
+- Benchmark of 134 questions with a locked held-out set, answer scoring (`npm run benchmark:answers`) and a source checker.
+
+### Changed
+
+- New optional host permission for `https://api.groq.com/*`, and a CSP that blocks all other sites.
+- Browser tests no longer fail when another window covers the test window.
+
+### Not included
+
+- Testing with the real Groq service, and human review of the benchmark answers.
+
 ## [0.2.0] — Phase 2: Question detection
 
 ### Added

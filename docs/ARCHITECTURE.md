@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the architecture as of Phase 2: what each part does, how they talk to each other, and
+This describes the architecture as of Phase 3: what each part does, how they talk to each other, and
 why it is built this way.
 
 ## Extension components
@@ -79,6 +79,40 @@ monitoring, and its next message wakes the worker. After a page reload the worke
 again and passes it the known questions, so history has no repeats. If the extension itself is
 reloaded, the old script stops and a new one replaces it.
 
+## Answer engine
+
+```
+QUESTION_READY → DetectionSession → AnswerEngine → question and answer saved and broadcast together
+                                     1. numerical solver   (solvers/)
+                                     2. rules              (rules.ts)
+                                     3. local knowledge    (retrieval.ts, knowledge/)
+side panel → "Ask Cloud AI" click → Groq                   (cloud/groq.ts)
+```
+
+The first method that can settle the question answers it. Everything local runs in the service worker.
+
+- **Numerical solvers** answer only if every number in the question was used and exactly one option
+  equals the result.
+- **Rules** handle abbreviations and "which is / is not a …". They conclude only if every other option
+  is known.
+- **Knowledge** compares the question and options with concept descriptions, weighting rare words more.
+  Synonyms, spelling variants and abbreviations count as the same word. It is keyword search, not a
+  language model. The best option must clearly lead (`THRESHOLDS` in `engine.ts`).
+- **Results:** `SUGGESTED`, `UNCERTAIN` (evidence, but no clear choice), `UNRESOLVED` (nothing
+  relevant) or `ERROR`.
+- **Confidence** comes from `calibration.json`: how often that method and strength was right on the
+  tuning questions. A test fails if the file no longer matches the engine.
+- **No stale answers:** the answer is part of the detection snapshot and is replaced together with its
+  question. Cloud replies are stored by question fingerprint. Results are cached and erased on stop.
+
+**Cloud.** The side panel calls Groq itself, so the key never crosses to another part of the
+extension. There is one request per click, with a 20 s limit and no retries. The reply must match a
+fixed format and name an existing option.
+
+**Adding knowledge:** add a line to a file in `knowledge/`, run `node scripts/check-sources.mjs`, then
+`node tests/benchmarks/intelligence.mjs --calibrate`. Do not change the engine because of held-out
+results; write new held-out questions once these have been used for decisions.
+
 ## Message communication
 
 All message shapes and validators live in `src/shared/messages.ts`. Messages are plain data and
@@ -129,6 +163,7 @@ synchronously at top level, so an incoming message wakes the worker. The router 
 | `chrome.tabs.sendMessage`                  | Handshake and detach messages to the content script                                                              |
 | `chrome.tabs.query`                        | Getting the active tab's **id** (no URL or title; the `tabs` permission is not requested)                        |
 | `chrome.tabs.onRemoved` / `onUpdated`      | Stop the session if its tab closes; mark it disconnected while the tab reloads, then reconnect if access remains |
+| `chrome.permissions`                       | Asking for, checking and removing access to Groq                                                                 |
 | `chrome.sidePanel.open`                    | Opening the side panel from the popup                                                                            |
 | `chrome.windows.getCurrent`                | The window id that `sidePanel.open` needs                                                                        |
 

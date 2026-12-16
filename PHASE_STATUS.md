@@ -1,8 +1,23 @@
 # Phase Status
 
+## Phase 3 — Hybrid Intelligence Engine
+
+**Overall:** local answers complete. The cloud option is built, but tested only with a fake server. On `develop`, not merged to `main`.
+
+| Milestone                                     | Status                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Numerical solvers, rules and local knowledge  | ✅ Done                                                                                              |
+| Benchmark with locked held-out questions      | ✅ Done; 51 of 64 (79.7%) right on held-out, see [docs/TESTING.md](docs/TESTING.md#answer-benchmark) |
+| Confidence measured on tuning questions       | ✅ Done                                                                                              |
+| Side panel answers, caching, clearing on stop | ✅ Done; checked in real Chrome                                                                      |
+| Optional Groq client                          | ✅ Built; ⏳ real service not tested, needs the owner's key                                          |
+| Human review of questions and knowledge       | ⏳ Waiting for the owner or a teacher                                                                |
+
+Phase 4 has not been started.
+
 ## Phase 2 — Question Detection
 
-**Overall:** complete for the local simulator. Mentimeter support is deferred by the project owner (2026-12-16) because no practice session is available; it is not built, tested or supported. On `develop`, not merged to `main`.
+**Overall:** complete for the local simulator. Mentimeter support is deferred by the project owner (2026-12-16) because no practice session is available; it is not built, tested or supported. Merged to `main`.
 
 | Milestone                                              | Status                                                 |
 | ------------------------------------------------------ | ------------------------------------------------------ |
@@ -14,8 +29,6 @@
 | Manual check by the project owner                      | ✅ Done; works in their own Chrome (2026-12-16)        |
 | Documentation                                          | ✅ Done                                                |
 | Mentimeter adapter                                     | ⏸️ Deferred; needs an authorized practice session link |
-
-Phase 3 has not been started.
 
 ## Phase 1 — Foundation and Project Setup
 

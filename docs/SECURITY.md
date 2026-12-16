@@ -12,6 +12,9 @@ QuizPilot requests four permissions, with no host permissions. The manifest test
 | `activeTab` | Temporary access to **the tab where you clicked the QuizPilot icon**, until that tab navigates               | No access to any other tab, and no background access to sites |
 | `scripting` | Injects `content/content.js` into that tab when you press Start, and again after a reload                    | Works only where `activeTab` has granted access               |
 
+**Optional, off by default:** access to `https://api.groq.com/*`. Chrome asks when you turn cloud AI
+on, and turning it off removes it.
+
 **Deliberately not requested:** `host_permissions` / `<all_urls>`, static `content_scripts`,
 `tabs` (we only need tab ids, which need no permission), `cookies`, `webRequest`, `history`,
 `identity`, `externally_connectable`. Because there are no host permissions, Chrome shows **no
@@ -19,12 +22,13 @@ QuizPilot requests four permissions, with no host permissions. The manifest test
 
 ## Security decisions
 
-- **Strict CSP.** Extension pages use `script-src 'self'; object-src 'self'`. No inline scripts, no
+- **Strict CSP.** Extension pages use `script-src 'self'; object-src 'self'; connect-src 'self'
+https://api.groq.com`, so they cannot contact any other site. No inline scripts, no
   remote scripts, no `eval`. ESLint forbids `eval`, `new Function` and implied eval. The validator
   rejects `unsafe-eval`, `unsafe-inline` and remote origins in the CSP, and remote resources in
   the built HTML.
-- **No remote code.** Everything runs from the packaged extension. The extension makes no
-  network requests.
+- **No remote code.** Everything runs from the packaged extension. The only network request is
+  the one to Groq when you click Ask Cloud AI.
 - **Validated messages.** Every message is checked against an exact schema (`src/shared/messages.ts`).
   Unknown types and extra or wrongly typed fields are rejected. Messages are data only and never
   carry code, selectors or URLs.
@@ -44,6 +48,11 @@ QuizPilot requests four permissions, with no host permissions. The manifest test
   stops the session. Navigating marks it disconnected, because the injected script is gone.
 - **Storage isolation.** `chrome.storage.session` is readable only by trusted extension contexts
   by default (not content scripts), and Chrome clears it when the browser closes.
+- **API key in memory only.** It is held by the open side panel and sent only to Groq, in a request
+  header. It is never in Chrome storage, messages, logs or the page. This does not protect it from
+  malware or from someone using your unlocked computer.
+- **Cloud replies are untrusted.** The format and option are checked, and the text is shown as plain
+  text. Question text is sent as data with an instruction to ignore commands inside it.
 - **No secrets.** No API keys, tokens or credentials exist in code or config. `.gitignore`
   excludes `.env*`, `*.pem` and `*.key`.
 - **Dependencies.** Locked with `package-lock.json`. `npm install` reported 0 vulnerabilities at the

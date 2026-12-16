@@ -6,15 +6,19 @@ QuizPilot AI is meant to help you practise beginner-to-intermediate questions on
 Intelligence, Machine Learning, Deep Learning, NLP, Generative AI and Data Science, in practice
 environments you are authorized to use.
 
-> **Current status: Phase 2 (question detection).** During a session, the extension detects the
-> question and options on a supported page and shows them in the side panel. **The only supported
-> page today is the local quiz simulator in this repository.** Mentimeter is not supported or tested
-> yet. QuizPilot does not suggest, select or submit answers.
+> **Current status: Phase 3 (local answers).** During a session, the extension reads the question and
+> options on a supported page, then suggests an answer with an explanation. **The only supported page
+> is the local quiz simulator in this repository.** Suggestions can be wrong. QuizPilot never selects
+> or submits an answer.
 
 ## Features
 
 - **Question detection:** reads the visible question and options, waits for options that arrive
   late, follows changes, and ignores repeats. Monitoring runs only while a session is active.
+- **Suggested answers, worked out on your computer:** calculations (precision, recall, mean,
+  probability, gradient descent, matrices and more), rules, and a search of 339 AI/ML concepts. Each
+  shows its explanation, method, measured confidence, time and evidence. When it isn't sure, it says so.
+- **Optional cloud AI (Groq):** off by default. It is used only when you click **Ask Cloud AI**.
 - **Question view:** current question, options, extraction details and up to 20 recent questions,
   each clearable. **Stop Session clears all of it.**
 - **Local quiz simulator:** 25 scenarios for trying and testing detection (`npm run simulator`).
@@ -45,6 +49,8 @@ src/
   background/          Service worker, message router, page connector
   content/             On-demand content script, page observer and site adapters
   detection/           Normalizing, classifying, validating and de-duplicating questions
+  intelligence/        Answer engine: solvers, rules, knowledge base, confidence
+  cloud/               Optional Groq client
   session/             Session state machine, detection state, storage adapter
   shared/              Constants, message types and validators, messaging client
   components/          Shared UI components
@@ -89,6 +95,14 @@ npm run build
 
 After you rebuild, click the reload icon on the extension's card in `chrome://extensions/`.
 
+### Turn on cloud AI (optional)
+
+1. Open the side panel, then **Settings** (the gear).
+2. Enter your own Groq API key and click **Turn on cloud AI**. Chrome asks for access to Groq.
+3. Click **Ask Cloud AI** under a question. Only that question and its options are sent.
+
+The key is kept in the side panel's memory. Closing the panel forgets it.
+
 ## Development commands
 
 | Command                           | What it does                                                     |
@@ -101,6 +115,7 @@ After you rebuild, click the reload icon on the extension's card in `chrome://ex
 | `npm run simulator`               | Serves the quiz simulator on 127.0.0.1:5174                      |
 | `npm run test:e2e`                | Builds, then tests the extension in your installed Chrome        |
 | `npm run benchmark`               | Builds, then measures detection speed in Chrome                  |
+| `npm run benchmark:answers`       | Scores the answer engine on the tuning questions                 |
 | `npm run validate:manifest`       | Validates the built `dist/` (permissions, CSP, referenced files) |
 | `npm run validate`                | Typecheck, lint, tests, build and manifest check                 |
 | `npm run format` / `format:check` | Prettier                                                         |
@@ -111,7 +126,11 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
 ## Current limitations
 
 - Only the local simulator is supported. Other sites, including Mentimeter, show _Unsupported page_.
-- No answer suggestions, explanations, numerical solving or AI of any kind.
+- On 64 held-out questions, the local engine got 51 of 64 right, 2 wrong, and left
+  the rest open. Real quizzes will probably score lower
+  ([details](docs/TESTING.md#answer-benchmark)).
+- It matches words, not meaning, so reworded questions and most "which is NOT" questions stay open.
+- Groq has been tested only with a fake server so far.
 - Only text is read. Images, shadow DOM, iframes and the structure of rendered formulas are not.
 - Chrome slows timers in background tabs, so detection can lag while the quiz tab is hidden.
 - QuizPilot can only connect to a tab where you have clicked its toolbar icon (`activeTab`).
@@ -122,14 +141,12 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
 
 ## Roadmap
 
-| Phase                               | Scope                                                                      |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| 1. Foundation                       | Extension shell, session lifecycle, messaging, UI, tests, docs             |
-| **2. Question detection (current)** | Read question and option text on supported practice pages                  |
-| 3. Local knowledge                  | Offline AI/ML knowledge retrieval and answer suggestions with explanations |
-| 4. Numerical solving                | Solvers for numerical questions                                            |
-| 5. Optional cloud AI                | Opt-in cloud model integration                                             |
-| 6. Monitoring                       | Performance and practice statistics                                        |
+| Phase                         | Scope                                                           |
+| ----------------------------- | --------------------------------------------------------------- |
+| 1. Foundation                 | Extension shell, session lifecycle, messaging, UI, tests, docs  |
+| 2. Question detection         | Read question and option text on supported practice pages       |
+| **3. Intelligence (current)** | Numerical solvers, rules, local knowledge and optional cloud AI |
+| 4. To be decided              | Not planned in detail yet, for example practice statistics      |
 
 Later phases are plans, not commitments, and will be scoped separately.
 
