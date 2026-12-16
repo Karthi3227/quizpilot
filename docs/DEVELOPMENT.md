@@ -49,8 +49,8 @@ There is no watch build. Run `npm run build`, then click reload on the extension
 
 The simulator is a separate development page and never part of `dist/`. Its scenarios live in
 `simulator/scenarios.ts` and are shared by the page, the Vitest suite and the real-Chrome tests, so
-a new scenario is tested everywhere. `test:e2e` and `benchmark` start it themselves on port 5174, so
-stop `npm run simulator` first. They open a visible Chrome window with a temporary profile. Set
+a new scenario is tested everywhere. `test:e2e` and `benchmark` start their own copy on another port, so
+yours can stay open. They open a visible Chrome window with a temporary profile. Set
 `CHROME_PATH` if Chrome is not in its usual place.
 
 ### Debugging in Chrome

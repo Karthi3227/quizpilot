@@ -36,6 +36,8 @@ export async function launch() {
   const server = await createServer({
     configFile: resolve(root, 'vite.simulator.config.ts'),
     logLevel: 'warn',
+    // Its own free port, so a simulator you have open is left alone.
+    server: { port: 5184, strictPort: false },
   });
   await server.listen();
   const { CHROME_PATH } = process.env;
@@ -76,7 +78,7 @@ export async function launch() {
     browser,
     extension,
     id,
-    simulatorUrl: 'http://127.0.0.1:5174/',
+    simulatorUrl: server.resolvedUrls.local[0],
     open,
     view,
     /** Clicks the toolbar icon on a page and returns the popup. */
