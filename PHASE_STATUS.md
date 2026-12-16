@@ -2,15 +2,15 @@
 
 ## Phase 4 — Automatic Cloud Fallback
 
-**Overall:** built and tested with a fake Groq. On `develop`, not merged to `main`. This is the final planned phase.
+**Overall:** complete, and tested with the real Groq. Merged to `main`. This is the final planned phase.
 
-| Milestone                                                    | Status                                                               |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Automatic fallback, saved replies, cancelling, limited retry | ✅ Done                                                              |
-| Answer status, retry and optional check in the side panel    | ✅ Done                                                              |
-| Full workflow in real Chrome with a fake Groq                | ✅ Done                                                              |
-| Speed measurements with a fake Groq                          | ✅ Done, see [docs/TESTING.md](docs/TESTING.md#phase-4-test-results) |
-| Real Groq accuracy and speed                                 | ⏳ Waiting for the owner to run `npm run test:groq`                  |
+| Milestone                                                    | Status                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Automatic fallback, saved replies, cancelling, limited retry | ✅ Done                                                                                     |
+| Answer status, retry and optional check in the side panel    | ✅ Done                                                                                     |
+| Full workflow in real Chrome with a fake Groq                | ✅ Done                                                                                     |
+| Speed measurements with a fake Groq                          | ✅ Done, see [docs/TESTING.md](docs/TESTING.md#phase-4-test-results)                        |
+| Real Groq accuracy and speed                                 | ✅ Measured once by the owner, see [docs/TESTING.md](docs/TESTING.md#testing-the-real-groq) |
 
 ## Phase 3 — Hybrid Intelligence Engine
 

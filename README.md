@@ -142,7 +142,8 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full workflow.
   ([details](docs/TESTING.md#answer-benchmark)).
 - It matches words, not meaning, so reworded questions and most "which is NOT" questions stay open.
 - A local answer can be wrong and still count as reliable, so it is not sent to Groq automatically.
-- The fallback has been tested only with a fake Groq so far. Real accuracy and speed are unknown.
+- With Groq's help, 61 of those 64 questions were right and 3 wrong, in a single run
+  ([details](docs/TESTING.md#testing-the-real-groq)). Groq also makes mistakes, so check its answers.
 - The fallback works only while the side panel is open.
 - Only text is read. Images, shadow DOM, iframes and the structure of rendered formulas are not.
 - Chrome slows timers in background tabs, so detection can lag while the quiz tab is hidden.

@@ -238,7 +238,8 @@ One earlier run of `answers.mjs` failed because a button was not found. It did n
 repeats, 7 of them under heavy load. The likely cause is the test's button lookup, which did not look
 again on a still page. It now does, but the cause was not proven.
 
-**All Phase 4 tests use a fake Groq.** They do not test Chrome's permission dialog.
+**These tests use a fake Groq** and do not test Chrome's permission dialog. The real service was tested
+separately, [below](#testing-the-real-groq).
 
 ### Fallback speed with a fake Groq
 
@@ -259,7 +260,25 @@ service will take a different time.**
 
 Run `npm run test:groq` in a normal terminal and type your key at the hidden prompt. It sends the 37
 questions that the local engine leaves open, one every 7 seconds, and prints accuracy and speed. It uses
-at least 37 requests of your daily limit. **It has not been run yet.**
+at least 37 requests of your daily limit.
 
-These questions were chosen because the local engine could not answer them, so the result describes the
-fallback, not Groq in general.
+The project owner ran it once on 2026-12-16 (`openai/gpt-oss-120b`). All 37 requests succeeded.
+
+| Questions the local engine left open | Right        | Wrong      | Not sure |
+| ------------------------------------ | ------------ | ---------- | -------- |
+| Tuning, answerable (13)              | 13           | 0          | 0        |
+| Held-out, answerable (11)            | 10           | 1          | 0        |
+| Unanswerable, both sets (13)         | 10 left open | 3 answered | –        |
+
+- **The one mistake:** "Which Word2Vec architecture predicts context words from a target word?" Groq
+  said CBOW; the answer is Skip-gram.
+- **The 3 answered "unanswerable" questions** are general knowledge outside QuizPilot's subjects (a
+  world cup winner, a planet and a capital). The benchmark expects them to be left open, so they count
+  against Groq, but its answers were factually correct.
+- **Groq's time:** median 642 ms, P95 944 ms, max 1008 ms, measured in Node without the 250 ms wait.
+
+**Local engine and Groq together**, adding these results to the local ones above: 61 of 64 held-out
+questions right (95.3%) and 3 wrong, against 51 right, 2 wrong and 11 open without Groq.
+
+This is one run on few questions, and the same author wrote the questions and the knowledge base. Groq
+may answer differently another time, so its answers still show no percentage.
