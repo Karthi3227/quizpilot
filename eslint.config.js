@@ -24,7 +24,7 @@ export default tseslint.config(
   },
   {
     // Node scripts whose callbacks run inside browser pages.
-    files: ['tests/{e2e,benchmarks}/**/*.mjs'],
+    files: ['tests/{e2e,benchmarks,live}/**/*.mjs'],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser, ...globals.webextensions },
     },

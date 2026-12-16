@@ -19,7 +19,9 @@
     "simulator": "vite --config vite.simulator.config.ts",
     "test:e2e": "npm run build && node tests/e2e/run.mjs && node tests/e2e/answers.mjs",
     "benchmark": "npm run build && node tests/benchmarks/run.mjs",
-    "benchmark:answers": "node tests/benchmarks/intelligence.mjs"
+    "benchmark:answers": "node tests/benchmarks/intelligence.mjs",
+    "benchmark:fallback": "npm run build && node tests/benchmarks/fallback.mjs",
+    "test:groq": "node tests/live/groq.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

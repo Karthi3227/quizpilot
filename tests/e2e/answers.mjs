@@ -1,16 +1,7 @@
-/**
- * Answer engine and cloud checks in real Chrome. Groq is replaced by a fake
- * reply inside the test browser: no request leaves the computer.
- *
- * Chrome's own permission dialog cannot be clicked by a test, so the cloud
- * part uses a temporary copy of the build that already has that access.
- */
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+/** Answer engine and automatic cloud fallback in real Chrome, with a fake Groq. */
+import { answerWith, buildWithAccess, fakeGroq, KEY } from './fakeGroq.mjs';
 import { click, launch, sessionText, sleep, until } from './harness.mjs';
 
-const KEY = 'fake-key-for-browser-tests';
 let failures = 0;
 let passes = 0;
 function check(name, passed, detail = '') {
@@ -84,8 +75,8 @@ await withPanel({}, async ({ site, panel, show, expects }) => {
     chrome.permissions.contains({ origins: ['https://api.groq.com/*'] }),
   );
   check('no access to Groq by default', access === false);
-  const hasButton = await panel.evaluate(() => document.body.innerText.includes('Ask Cloud AI'));
-  check('cloud button is hidden by default', !hasButton);
+  const isOff = await panel.evaluate(() => !document.body.innerText.includes('with Groq'));
+  check('cloud AI is off by default', isOff);
   const blocked = await panel.evaluate(() =>
     fetch('https://example.com/').then(
       () => false,
@@ -102,54 +93,37 @@ await withPanel({}, async ({ site, panel, show, expects }) => {
   check('stop erases the question and its answer', !/capital|Canberra/.test(stored), stored);
 });
 
-// ---- cloud AI with a fake Groq ---------------------------------------------------
-const folder = mkdtempSync(join(tmpdir(), 'quizpilot-cloud-test-'));
-cpSync(resolve(import.meta.dirname, '../../dist'), folder, { recursive: true });
-const manifestPath = join(folder, 'manifest.json');
-const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-manifest.host_permissions = manifest.optional_host_permissions;
-delete manifest.optional_host_permissions;
-writeFileSync(manifestPath, JSON.stringify(manifest));
-
-await withPanel({ dist: folder }, async ({ panel, show, card, expects }) => {
+// ---- automatic cloud fallback with a fake Groq ------------------------------------
+const build = buildWithAccess();
+await withPanel({ dist: build.folder }, async ({ site, panel, show, card, expects }) => {
+  const LOCAL = 'Local answer';
   const CLOUD = 'Cloud AI answer';
-  const requests = [];
-  let respond = () => ({ status: 500, body: '{}' });
-  await panel.setRequestInterception(true);
-  panel.on('request', (request) => {
-    if (!request.url().startsWith('https://')) return void request.continue();
-    if (request.method() === 'OPTIONS') return void request.respond({ status: 204 });
-    requests.push({ url: request.url(), body: request.postData(), headers: request.headers() });
-    const { delay = 0, ...reply } = respond();
-    setTimeout(
-      () => void request.respond({ contentType: 'application/json', ...reply }).catch(() => {}),
-      delay,
-    );
-  });
-  const answer = (optionId, delay) => () => ({
-    status: 200,
-    delay,
-    body: JSON.stringify({
-      choices: [{ message: { content: JSON.stringify({ optionId, explanation: 'Fake reply.' }) } }],
-    }),
-  });
+  const groq = await fakeGroq(panel);
+  const { requests } = groq;
+  const status = () =>
+    panel.evaluate(() => document.querySelector('[aria-label="Answer status"]')?.textContent);
+  const expectStatus = async (name, pattern) => {
+    const text = await until(status, (v) => pattern.test(v ?? ''));
+    check(name, pattern.test(text ?? ''), String(text));
+  };
 
   await show('What is the capital of Australia?', ['Sydney', 'Canberra']);
+  await until(card(LOCAL), (v) => /No local answer/.test(v ?? ''));
+  await sleep(600);
+  check('nothing is sent without a key', requests.length === 0);
+
+  groq.respond = () => answerWith('B', 300);
   await click(panel, 'Settings');
   await panel.type('#groq-key', KEY);
   await click(panel, 'Turn on cloud AI');
-  await panel.waitForSelector('::-p-text(Ask Cloud AI)');
-  await sleep(300);
-  check('turning it on sends nothing', requests.length === 0);
-
-  respond = answer('B');
-  await click(panel, 'Ask Cloud AI');
+  await expectStatus('contacting Groq is shown', /contacting Groq/);
   await expects(
-    'cloud answer is labelled',
+    'an unresolved question is answered without a click',
     CLOUD,
     /B Canberra Fake reply\..*Cloud AI \(Groq\).*not verified/,
   );
-  check('one click, one request', requests.length === 1, String(requests.length));
+  await expectStatus('the reply is announced', /Groq answer received/);
+  check('one question, one request', requests.length === 1, String(requests.length));
   check(
     'it goes to Groq with the key in the header only',
     requests[0]?.url === 'https://api.groq.com/openai/v1/chat/completions' &&
@@ -162,35 +136,82 @@ await withPanel({ dist: folder }, async ({ panel, show, card, expects }) => {
   }, KEY);
   check('the key is not in storage or the page', !leaks);
 
-  respond = () => ({
+  await show('What is the mean of 2, 4 and 6?', ['4', '5']);
+  await expectStatus('a reliable local answer is announced', /Local answer found/);
+  await sleep(600);
+  check('a reliable local answer sends nothing', requests.length === 1, String(requests.length));
+
+  await show('Which of these is an activation function?', ['ReLU', 'Tanh', 'Adam']);
+  await expects('an ambiguous question goes to Groq', CLOUD, /B Tanh/);
+  check('that took one more request', requests.length === 2, String(requests.length));
+
+  await show('What is the capital of Australia?', ['Sydney', 'Canberra']);
+  await expects('a returning question shows its saved answer', CLOUD, /B Canberra/);
+  await sleep(600);
+  check('the saved answer sends nothing', requests.length === 2, String(requests.length));
+
+  groq.respond = () => ({
     status: 429,
-    headers: { 'retry-after': '5', 'access-control-expose-headers': '*' },
+    headers: { 'retry-after': '30', 'access-control-expose-headers': '*' },
     body: '{}',
   });
   await show('What is the capital of Canada?', ['Toronto', 'Ottawa']);
-  await until(card('Local answer'), (t) => /No local answer/.test(t ?? ''));
-  await click(panel, 'Ask Cloud AI');
-  const alert = await until(() =>
-    panel.evaluate(() => document.querySelector('[role="alert"]')?.textContent),
-  );
-  check('rate limit is explained', /rate limit/.test(alert ?? ''), alert);
+  await expectStatus('a rate limit is explained', /Cloud request failed/);
+  await show('What is the capital of Kenya?', ['Nairobi', 'Mombasa']);
+  await sleep(800);
+  check('no automatic requests during the limit', requests.length === 3, String(requests.length));
+  groq.respond = () => answerWith('A');
+  await click(panel, 'Retry Groq');
+  await expects('a manual retry works', CLOUD, /A Nairobi/);
 
-  respond = answer('A', 800);
+  // Entering the key again lifts the wait, so the remaining checks can run.
+  await click(panel, 'Turn off and forget key');
+  await panel.waitForSelector('#groq-key');
+  await panel.type('#groq-key', KEY);
+  await panel.evaluate(() => {
+    // The temporary build has fixed access, so Chrome cannot grant or remove it.
+    chrome.permissions.request = async () => true;
+  });
+  await click(panel, 'Turn on cloud AI');
+  await panel.waitForSelector('::-p-text(Turn off and forget key)');
+
+  groq.respond = () => answerWith('A', 800);
+  let before = requests.length;
   await show('What is the capital of Peru?', ['Lima', 'Cusco']);
-  await until(() => panel.evaluate(() => !document.querySelector('[role="alert"]')));
-  await click(panel, 'Ask Cloud AI');
-  await show('What is the mean of 2, 4 and 6?', ['4', '5']);
-  await expects('the newer question is answered locally', 'Local answer', /A 4 .*Numerical/);
+  await until(async () => requests.length > before);
+  await show('What is the mean of 3, 5 and 7?', ['4', '5']);
+  await expects('the newer question is answered locally', LOCAL, /B 5 .*Numerical/);
   await sleep(1200);
-  check('a late cloud reply does not appear under it', (await card(CLOUD)()) === undefined);
+  check('a late reply does not appear under it', (await card(CLOUD)()) === undefined);
+
+  before = requests.length;
+  await show('What is the capital of Chile?', ['Santiago', 'Arica']);
+  await until(async () => requests.length > before);
+  await click(panel, 'Pause');
+  await sleep(1200);
+  check('pause cancels the request', (await card(CLOUD)()) === undefined);
+  check('pause sends nothing new', requests.length === before + 1);
+  await click(panel, 'Resume');
+  await expects('resume answers the current question', CLOUD, /A Santiago/);
+
+  before = requests.length;
+  await show('What is the capital of Norway?', ['Oslo', 'Bergen']);
+  await until(async () => requests.length > before);
+  await click(panel, 'Stop Session');
+  await sleep(1200);
+  const left = await panel.evaluate(() => document.querySelectorAll('article').length);
+  check('stop erases all answers and ignores the late reply', left === 0, String(left));
+  check('stop sends nothing new', requests.length === before + 1);
+  const selected = await site.evaluate(() => document.querySelectorAll('#quiz :checked').length);
+  check('still no option is selected on the page', selected === 0);
 
   await panel.reload();
   await panel.waitForSelector('[aria-label="Session"]');
-  await sleep(400);
-  const text = await panel.evaluate(() => document.body.innerText);
-  check('reopening the panel forgets the key', !text.includes('Ask Cloud AI'));
+  await click(panel, 'Settings');
+  const hasForm = await until(() => panel.evaluate(() => !!document.querySelector('#groq-key')));
+  check('reopening the panel forgets the key', hasForm === true);
 });
-rmSync(folder, { recursive: true, force: true });
+build.remove();
 
 console.log(`${passes} passed, ${failures} failed`);
 process.exit(failures ? 1 : 0);
