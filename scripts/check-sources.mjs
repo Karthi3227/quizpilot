@@ -26,7 +26,11 @@ const pages = new Map();
 async function load(url) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      const response = await fetch(url, {
+        // Without this, some sites return a machine-translated page at random.
+        headers: { 'Accept-Language': 'en' },
+        signal: AbortSignal.timeout(30000),
+      });
       if (response.ok) {
         const html = await response.text();
         const text = html
